@@ -11,7 +11,7 @@ const exp = [
       T('Owned an internal workforce-analytics agent end to end and rolled it out company-wide in five months; sync redesign cut external API calls by 98%.','端到端负责内部人效分析 Agent，五个月内全公司上线；重构数据同步，外部 API 调用量降低 98%。'),
       T('Built compliance backends (KYC/KYT) from scratch across microservices, integrating multiple third-party vendor APIs; access-control and security hardening.','从零构建 KYC/KYT 合规后端，横跨多个微服务并对接多家第三方供应商 API；负责权限控制与安全加固。'),
     ], tags: ['AI Agents','MCP','Python','Tool Calling','Backend'] },
-  { role: T('Co-founder & Full-Stack Developer','联合创始人 · 全栈开发'), org: 'Dahuo Technology', meta: T('Startup · Beijing · Nov 2023 – Oct 2024','创业公司 · 北京 · 2023.11 – 2024.10'),
+  { role: T('Co-founder & Full-Stack Developer','联合创始人 · 全栈开发'), org: 'SparkTech', meta: T('Startup · Beijing · Nov 2023 – Oct 2024','创业公司 · 北京 · 2023.11 – 2024.10'),
     bullets: [
       T('Owned architecture, full-stack development and launch of a social app across iOS, Android and WeChat Mini Program.','负责一款社交应用的架构、全栈开发与上线，覆盖 iOS、Android 与微信小程序。'),
       T('Backend with Spring Boot, Node.js and MySQL: REST APIs, data models, SQL tuning, Nginx load balancing.','后端采用 Spring Boot、Node.js、MySQL：REST API、数据建模、SQL 优化、Nginx 负载均衡。'),
@@ -101,6 +101,7 @@ h3.sec{font-size:clamp(26px,3.6vw,36px);letter-spacing:-.025em;line-height:1.15;
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}.job{padding:20px}}
 .card{border:1px solid var(--line);background:var(--bg2);border-radius:20px;padding:26px;box-shadow:var(--shadow)}
 .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));font-size:18px}
+.life .card{padding:22px}.ic.emo{background:var(--chip);font-size:22px}@media(min-width:900px){.grid.life{grid-template-columns:repeat(4,1fr)}}
 .card h4{font-size:19px;margin:16px 0 6px;letter-spacing:-.01em}.card p{color:var(--mut);margin:0}
 .note{margin-top:20px;font-size:14px;color:var(--mut);border:1px dashed var(--line);border-radius:14px;padding:14px 16px}
 .sk h4{margin:0 0 10px;font-size:15px}.sk .chip{font-size:13.5px;background:var(--chip);color:var(--fg)}
@@ -113,7 +114,7 @@ footer{padding:32px 0 48px;color:var(--mut);font-size:13px;text-align:center;bor
 <body>
 <header class="nav"><div class="wrap">
   <a class="brand" href="#top">Yu (Steve) Wang</a>
-  <nav class="links"><a href="#about" set:html={L(T('About','关于'))}/><a href="#experience" set:html={L(T('Experience','经历'))}/><a href="#work" set:html={L(T('Work','能力'))}/><a href="#skills" set:html={L(T('Skills','技能'))}/><a href="#contact" set:html={L(T('Contact','联系'))}/></nav>
+  <nav class="links"><a href="#about" set:html={L(T('About','关于'))}/><a href="#experience" set:html={L(T('Experience','经历'))}/><a href="#work" set:html={L(T('Work','能力'))}/><a href="#skills" set:html={L(T('Skills','技能'))}/><a href="#life" set:html={L(T('Life','生活'))}/><a href="#contact" set:html={L(T('Contact','联系'))}/></nav>
   <div class="tools"><button class="btn-i" id="lang" aria-label="Switch language"><span class="en">中文</span><span class="zh">EN</span></button><button class="btn-i" id="theme" aria-label="Toggle dark mode">◐</button></div>
 </div></header>
 <main id="top">
@@ -137,6 +138,7 @@ footer{padding:32px 0 48px;color:var(--mut);font-size:13px;text-align:center;bor
 <section id="about" class="about"><div class="wrap">
   <h2 set:html={L(T('About','关于我'))}/>
   <h3 class="sec" set:html={L(T('I build AI agent systems and make them reliable in production.','我构建 AI Agent 系统，并让它们在生产环境可靠运行。'))}/>
+  <p set:html={L(T('Hi, I’m Steve. I’m an optimistic, curious engineer who loves turning ambitious ideas into things people actually use. I learn fast, enjoy hard problems, and bring steady energy to the teams I work with. I’m always looking for the next thing to grow into.','你好，我是 Steve。我是一个乐观、好奇的工程师，喜欢把有野心的想法变成真正有人用的产品。我学得快，享受解决难题，也总能给团队带来积极稳定的能量，一直在寻找下一个成长的方向。'))}/>
   <p set:html={L(T('At <strong>Cobo</strong>, a digital asset custody company, I helped build an internal AI agent platform from the ground up and led an MCP-based tool-integration layer with centralized tool management and tiered, role-based access to business systems. I also owned a workforce-analytics agent end to end and built compliance backends from scratch.','在数字资产托管公司 <strong>Cobo</strong>，我从零参与搭建内部 AI Agent 平台，主导基于 MCP 的工具集成层（集中工具管理、分级权限），端到端负责人效分析 Agent，并从零构建合规后端。'))}/>
   <p set:html={L(T('Before that I co-founded a startup and shipped its social app full-stack, and worked as a backend engineer at <strong>Amazon</strong> on the Selling Partner API. I hold an M.S. in ECE from <strong>Carnegie Mellon</strong>, am fluent in English and Mandarin, and work well in async, documentation-driven teams.','此前我联合创办创业公司并全栈交付社交应用，也曾在<strong>亚马逊</strong> Selling Partner API 担任后端工程师。<strong>卡内基梅隆大学</strong>电子与计算机工程硕士，中英文流利，擅长异步、文档驱动的协作。'))}/>
 </div></section>
@@ -164,6 +166,16 @@ footer{padding:32px 0 48px;color:var(--mut);font-size:13px;text-align:center;bor
   <h2 set:html={L(T('Education','教育背景'))}/><h3 class="sec" set:html={L(T('Education','教育'))}/>
   <div class="tl">{edu.map(e => (<div class="card"><div class="edu"><b>{e.s}</b><span>{e.y}</span></div><div class="edu"><span set:html={L(e.d)}/><span>{e.p}</span></div></div>))}</div>
   <p class="note" set:html={L(T('Languages: English (full professional) · Mandarin (native)','语言：英语（专业工作水平）· 中文（母语）'))}/>
+</div></section>
+
+<section id="life"><div class="wrap">
+  <h2 set:html={L(T('Beyond work','工作之外'))}/><h3 class="sec" set:html={L(T('Life outside the terminal','代码之外的生活'))}/>
+  <div class="grid life">{[
+    ['✈️',T('Travel','旅行'),T('Exploring new cities and cultures. It keeps me curious and open-minded.','探索新的城市和文化，让我保持好奇、心态开放。')],
+    ['🍳',T('Cooking','下厨'),T('Making good food from scratch and sharing it with friends.','从零做出一顿好吃的，和朋友一起分享。')],
+    ['🚗',T('Driving','开车'),T('Enjoying the open road and a good drive.','享受在路上、自在驾驶的感觉。')],
+    ['⚽',T('Football','踢足球'),T('Playing soccer for teamwork, energy, and a bit of competition.','踢球带来团队配合、活力，还有一点竞技的乐趣。')],
+  ].map(([i,t,b]) => (<div class="card"><div class="ic emo">{i}</div><h4 set:html={L(t)}/><p set:html={L(b)}/></div>))}</div>
 </div></section>
 
 <section id="contact" class="contact"><div class="wrap">

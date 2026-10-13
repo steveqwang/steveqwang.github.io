@@ -1,6 +1,7 @@
 import re,markdown
 src=open('/workspace/linkedin/linkedin_profile.md').read()
 exp=src.split('## 3. Experience')[1].split('## 4. Education')[0]
+exp=src.split('## 3. Experience')[1].split('## 4. Education')[0].replace('Dahuo Technology','SparkTech')
 exp=re.sub(r'\n\*Skills:.*\*\n','\n',exp).replace('Dec 2024 – Present','Dec 2024 – Sep 2026')
 edu=src.split('## 4. Education')[1].split('---')[0].replace(' *(optional)*','')
 md=f"""# Yu (Steve) Wang
