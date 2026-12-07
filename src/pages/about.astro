@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
-import { about, experience, work, skills, education, life, aboutNav, personLd, hero, stats } from '../data/profile';
+import { about, experience, skills, education, life, personLd, site, T as T_ } from '../data/profile';
+const more = T_('Details', '详情');
 ---
 <Base title="About" type="profile" jsonLd={personLd}>
   <div class="wrap">
@@ -9,85 +10,82 @@ import { about, experience, work, skills, education, life, aboutNav, personLd, h
       <div class="ab-label"><p><T t={about.label} /></p></div>
       <div>
         <h1 class="sec-title about-title"><T t={about.heading} /></h1>
-        <p class="about-tagline"><T t={hero.tagline} /></p>
-        <p class="about-lead"><T t={hero.lead} /></p>
-        <div class="stats">{stats.map((x) => <div class="stat"><b>{x.n}</b><span><T t={x.t} /></span></div>)}</div>
         <div class="prose-lg">{about.paragraphs.map((p) => <p><T t={p} html /></p>)}</div>
-        <nav class="subnav" aria-label="On this page">{aboutNav.slice(1).map((s) => <a href={`#${s.id}`}><T t={s.t} /></a>)}</nav>
+        <p class="ab-links"><a href={site.resume} target="_blank" rel="noopener"><T t={T_('Resume (PDF)', '简历 PDF')} /></a> <a href="/contact/"><T t={T_('Contact', '联系方式')} /></a></p>
       </div>
     </section>
 
     <section class="ab-sec" id="experience">
       <div class="ab-label"><p><T t={experience.label} /></p></div>
       <div>
-        <h2 class="sec-title"><T t={experience.heading} /></h2>
-        <div class="jobs">
+        <ol class="jobs">
           {experience.jobs.map((j, i) => (
-            <article class:list={['job', { next: i === 0 && j.bullets.length === 0 }]}>
-              <div class="job-meta"><T t={j.meta} /></div>
-              <h3 class="job-org">{j.org}</h3>
+            <li class:list={['job', { next: i === 0 && j.bullets.length === 0 }]}>
+              <div class="job-line">
+                <h3 class="job-org">{j.org}</h3>
+                <span class="job-meta"><T t={j.meta} /></span>
+              </div>
               <div class="job-role"><T t={j.role} /></div>
-              {j.bullets.length > 0 && <ul>{j.bullets.map((b) => <li><T t={b} /></li>)}</ul>}
-              {j.tags.length > 0 && <div class="chips">{j.tags.map((t) => <span class="chip">{t}</span>)}</div>}
-            </article>
+              {j.summary && <p class="job-sum"><T t={j.summary} /></p>}
+              {j.bullets.length > 0 && (
+                <details>
+                  <summary><T t={more} /></summary>
+                  <ul>{j.bullets.map((b) => <li><T t={b} /></li>)}</ul>
+                  {j.tags.length > 0 && <div class="chips">{j.tags.map((t) => <span class="chip">{t}</span>)}</div>}
+                </details>
+              )}
+            </li>
           ))}
-        </div>
-      </div>
-    </section>
-
-    <section class="ab-sec" id="work">
-      <div class="ab-label"><p><T t={work.label} /></p></div>
-      <div>
-        <h2 class="sec-title"><T t={work.heading} /></h2>
-        <div class="cards">
-          {work.items.map((w) => (
-            <div>
-              <span class="glyph" aria-hidden="true">{w.icon}</span>
-              <h3><T t={w.title} /></h3>
-              <p><T t={w.body} /></p>
-              <div class="chips">{w.tags.map((t) => <span class="chip">{t}</span>)}</div>
-            </div>
-          ))}
-        </div>
-        <p class="note"><T t={work.note} /></p>
+        </ol>
       </div>
     </section>
 
     <section class="ab-sec" id="skills">
       <div class="ab-label"><p><T t={skills.label} /></p></div>
-      <div>
-        <h2 class="sec-title"><T t={skills.heading} /></h2>
-        <div class="skill-rows">
-          {skills.groups.map((g) => (
-            <div class="skill-row"><h3><T t={g.g} /></h3><div class="chips">{g.s.map((s) => <span class="chip">{s}</span>)}</div></div>
-          ))}
-        </div>
+      <div class="skill-rows">
+        {skills.groups.map((g) => (
+          <div class="skill-row"><h3><T t={g.g} /></h3><div class="chips">{g.s.map((s) => <span class="chip">{s}</span>)}</div></div>
+        ))}
       </div>
     </section>
 
     <section class="ab-sec" id="education">
       <div class="ab-label"><p><T t={education.label} /></p></div>
       <div>
-        <h2 class="sec-title"><T t={education.heading} /></h2>
-        <div>
-          {education.schools.map((e) => (
-            <div class="edu"><b>{e.s}</b><span class="y">{e.y}</span><span class="d"><T t={e.d} /></span><span class="p">{e.p}</span></div>
-          ))}
-        </div>
-        <p class="note"><T t={education.languages} /></p>
+        {education.schools.map((e) => (
+          <div class="edu"><b>{e.s}</b><span class="y">{e.y}</span><span class="d"><T t={e.d} /></span><span class="p">{e.p}</span></div>
+        ))}
+        <p class="ab-small"><T t={education.languages} /></p>
       </div>
     </section>
 
     <section class="ab-sec" id="life">
       <div class="ab-label"><p><T t={life.label} /></p></div>
-      <div>
-        <h2 class="sec-title"><T t={life.heading} /></h2>
-        <div class="cards life">
-          {life.items.map((x) => (
-            <div><span class="emo" aria-hidden="true">{x.i}</span><h3><T t={x.t} /></h3><p><T t={x.b} /></p></div>
-          ))}
-        </div>
-      </div>
+      <ul class="life-list">
+        {life.items.map((x) => <li><span aria-hidden="true">{x.i}</span> <b><T t={x.t} /></b> <T t={x.b} /></li>)}
+      </ul>
     </section>
   </div>
 </Base>
+
+<style>
+  .about-title { margin-bottom: 22px; }
+  .prose-lg p { color: var(--fg); }
+  .prose-lg :global(strong) { font-weight: 650; }
+  .ab-links { display: flex; gap: 22px; margin-top: 24px; font-size: 16px; }
+  .ab-links a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+  .ab-links a:hover { color: var(--fg); text-decoration-color: var(--acc); }
+  .jobs { list-style: none; padding: 0; margin: 0; max-width: 760px; }
+  .job { padding: 20px 0; }
+  .job-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; }
+  .job-org { margin: 0; font-size: 21px; }
+  .job-meta { font-size: 14px; }
+  .job-sum { margin-top: 6px; color: var(--mut); font-size: 16px; line-height: 1.6; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; font-size: 14.5px; color: var(--faint); width: max-content; }
+  summary:hover { color: var(--acc); }
+  details[open] summary { margin-bottom: 4px; }
+  .ab-small { margin-top: 14px; font-size: 15px; color: var(--mut); }
+  .life-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; max-width: 760px; color: var(--mut); }
+  .life-list b { color: var(--fg); font-weight: 600; margin-right: 6px; }
+</style>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garnet 学习路线</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE everyday learning plan, calm and exact
+   IDEA a two-line metro map: technical line and tooling line run side by side through 8 stops
+   PICTURE the route itself, red technical line above, blue tooling line below, one stop selected with its card under it
+   COLOUR white / night #0e1116, red #e6261f technical, blue #0a5cff tooling, green #00a05a for covered, amber for partial
+   TYPE Figtree 800 + Figtree, JetBrains Mono for paths
+   LAYOUT laptop: route across the full width, stop card below in three columns; phone: route turns vertical */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111318,#e8eaee);--mute:light-dark(#5b606b,#9aa1ad);--rule:light-dark(#e3e5e9,#262b33);--panel:light-dark(#f6f7f9,#161a21);--tech:#e6261f;--tool:#0a5cff;--ok:#00a05a;--part:#ffb400;--no:light-dark(#b8bcc4,#4a505b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.4vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-weight:800;font-size:26px;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+.lede{color:var(--mute);max-width:70ch;margin:0}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em;overflow-wrap:anywhere}
+.keys{display:flex;flex-wrap:wrap;gap:8px 20px;margin:18px 0 6px;font-size:14px;color:var(--mute)}
+.keys i{display:inline-block;width:22px;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.route{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:18px}
+.h{padding:0 6px 8px;cursor:pointer}
+.h small{display:block;color:var(--mute);font-size:13px}
+.h b{display:block;font-weight:800;line-height:1.2}
+.rail{position:relative;height:28px;cursor:pointer}
+.rail::before{content:"";position:absolute;left:0;right:0;top:9px;height:10px;background:var(--c)}
+.rail.first::before{left:14px;border-radius:5px 0 0 5px}
+.rail.last::before{right:calc(100% - 30px)}
+.rail::after{content:"";position:absolute;left:6px;top:2px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:5px solid var(--c);box-sizing:border-box}
+.on.rail::after{background:var(--c)}
+.tx{padding:6px 10px 14px 6px;font-size:14px;line-height:1.4;cursor:pointer}
+.on.h,.on.tx{background:color-mix(in srgb,var(--c,var(--tech)) 9%,transparent)}
+.on.h{border-radius:8px 8px 0 0}
+.v{display:none;list-style:none;margin:16px 0 0;padding:0}
+.v>li{position:relative;padding:10px 10px 14px 64px;cursor:pointer;border-radius:8px}
+.v>li::before,.v>li::after{content:"";position:absolute;top:0;bottom:0;width:8px}
+.v>li::before{left:14px;background:var(--tech)}
+.v>li::after{left:34px;background:var(--tool)}
+.v>li.on{background:var(--panel)}
+.v b{display:block;font-weight:800}
+.v span{display:block;font-size:14px}
+.v .t1{color:var(--ink)}
+.v .t2{color:var(--mute)}
+.v span.here,.v span.cnt{display:inline-block}
+.card{margin-top:18px;background:var(--panel);border:1px solid var(--rule);border-top:6px solid var(--tech);border-radius:10px;padding:20px 22px}
+.card h3{font-size:24px;font-weight:800;margin:0 0 14px;line-height:1.2}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px}
+.cols h4{margin:0 0 6px;font-size:15px;font-weight:800}
+.cols ul{margin:0;padding-left:1.1em}
+.cols li{margin-bottom:4px}
+.c1 h4{color:var(--tech)}
+.c3 h4{color:var(--tool)}
+.fit{background:var(--panel);border-top:1px solid var(--rule)}
+.verdict{max-width:70ch;margin:0 0 20px}
+.rows{display:grid;gap:2px}
+.row{display:grid;grid-template-columns:minmax(0,15em) 120px minmax(0,1fr);gap:16px;align-items:start;padding:12px 0;border-bottom:1px solid var(--rule)}
+.row b{font-weight:600}
+.lvl{display:flex;gap:4px;align-items:center;padding-top:6px}
+.lvl i{width:22px;height:10px;border-radius:3px;background:var(--no)}
+.lvl.l3 i{background:var(--ok)}
+.lvl.l2 i:nth-child(-n+2){background:var(--part)}
+.lvl em{font-style:normal;font-size:13px;color:var(--mute);margin-left:6px;white-space:nowrap}
+.row p{margin:0;font-size:15px}
+.row p span{color:var(--mute)}
+.foot{color:var(--mute);font-size:13px;margin-top:20px}
+.prog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 32px;margin:22px 0 4px;padding:16px 20px;border:1px solid var(--rule);border-radius:10px;background:var(--panel)}
+.prog b{font-size:20px;font-weight:800;display:block;line-height:1.25}
+.prog small{color:var(--mute);font-size:14px}
+.meter{height:12px;border-radius:6px;background:var(--rule);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.mini{display:block;height:6px;border-radius:3px;background:var(--rule);overflow:hidden;margin-top:6px;max-width:90px}
+.mini i{display:block;height:100%;background:var(--ok);width:0}
+.cnt{font-size:13px;color:var(--mute)}
+.here{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--tech);border-radius:9px;padding:0 7px;margin-left:4px;white-space:nowrap}
+.ck{margin:0 0 18px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:2px 24px}
+.ck label{display:flex;gap:10px;align-items:flex-start;min-height:40px;padding:8px 4px;border-bottom:1px solid var(--rule);cursor:pointer}
+.ck input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+.ck input:disabled+span{cursor:default}
+.ck .d{color:var(--mute);font-size:13px;white-space:nowrap;margin-left:auto;padding-left:8px}
+.ck .done span:first-of-type{color:var(--mute);text-decoration:line-through}
+.status{color:var(--mute);font-size:13px;margin:0 0 10px}
+@media(max-width:640px){.prog{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.route{display:none}.v{display:block}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) auto}.row p{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <h1>两条线并行：Garnet 讲技术，工具线练手艺</h1>
+  <p class="lede">8 站是顺序，不是日期，入职后继续往前走。重心向团队关心的 resilience 倾斜：第 5 到第 7 站专讲崩溃恢复、复制和故障转移。点任意一站看细节。</p>
+  <div class="keys"><span><i style="background:var(--tech)"></i>技术主线：C#、存储引擎、分布式</span><span><i style="background:var(--tool)"></i>工程工具线</span></div>
+  <div class="prog" id="prog"><div><small>现在在</small><b id="pHere">第 1 站 · 起步</b><div class="meter"><i id="pHereBar"></i></div><small id="pHereTxt">读取进度中…</small></div><div><small>总进度</small><b id="pAll">—</b><div class="meter"><i id="pAllBar"></i></div><small id="pLast">&nbsp;</small></div></div>
+  <div class="route" id="route"></div>
+  <ol class="v" id="vlist"></ol>
+  <div class="card" id="card" aria-live="polite"></div>
+</div></section>
+
+<section class="band fit"><div class="wrap">
+  <h2>Garnet 适合学 resilience 吗？存储层够用，服务层要另补</h2>
+  <p class="verdict">Garnet 是微软自己维护的生产级系统，复制、故障转移、崩溃恢复都有完整实现，还自带故障注入测试。最近 300 个 commit 里有 46 个跟 AOF、复制、恢复有关。缺的两块是共识算法和服务层韧性模式，第 8 站专门补。</p>
+  <div class="rows" id="rows"></div>
+  <p class="foot">依据：本地仓库 commit <code>457dca06a</code>。Tsavorite 位于 <code>libs/storage/Tsavorite/cs/src/core/</code>。</p>
+</div></section>
+
+<script>
+{
+const P=[
+ {n:'起步',tech:'C# 基础：class/struct、泛型、接口',tool:'dotnet CLI、IDE 调试器',
+  goal:['值类型和引用类型：struct 和 class 的区别（对照 Python 一切皆对象）','泛型和接口：读懂 IGarnetApi','把 server 跑起来，用 SET/GET 验证'],
+  code:['main/GarnetServer/Program.cs','libs/server/Resp/BasicCommands.cs'],
+  exp:'在 NetworkGET 打断点，用 redis-cli 发一个 GET，单步走到 StorageSession',
+  tools:['dotnet build / run / test 的常用参数','VS Code C# Dev Kit 或 Rider：断点、条件断点、调用栈','dotnet --info 排查 SDK 问题']},
+ {n:'协议层',tech:'Span、unsafe、struct 泛型、GC',tool:'git 进阶：log、blame、bisect',
+  goal:['Span<T> 和 PinnedSpanByte：不拷贝地传递数据','unsafe 和指针：何时值得用','为什么高性能 C# 要处处躲开 GC'],
+  code:['libs/server/Resp/RespServerSession.cs','libs/server/Resp/Parser/'],
+  exp:'用 pipeline 和非 pipeline 两种方式各发 10 万次 SET，先预测吞吐差多少倍',
+  tools:['git log -p 跟踪一个函数的演变','git blame 找到一行代码为什么这样写','git bisect 二分定位引入问题的 commit']},
+ {n:'存储引擎 I',tech:'Hash Index、Hybrid Log',tool:'BenchmarkDotNet',
+  goal:['日志结构存储：为什么追加写比原地写更适合 SSD','三段式日志：可变区、只读区、磁盘','索引只存地址：内存换磁盘的取舍'],
+  code:['Index/Tsavorite/HashBucket.cs','Allocator/AllocatorBase.cs'],
+  exp:'把内存日志调得很小，写入超过它的数据，观察冷数据落盘和读延迟变化',
+  tools:['BenchmarkDotNet 写一个微基准','读懂 benchmark/BDN.benchmark 里现成的基准测试']},
+ {n:'存储引擎 II',tech:'Epoch、Read/Upsert/RMW、Pending I/O',tool:'dotnet-counters 观察运行时',
+  goal:['LightEpoch：不加锁如何安全回收内存','Upsert 与 RMW 的区别：INCR 为什么不能拆成读加写','PENDING：读到磁盘数据时发生什么'],
+  code:['Epochs/LightEpoch.cs','Index/Tsavorite/Implementation/InternalRMW.cs'],
+  exp:'并发 INCR 同一个 key，先预测最终值，再解释为什么不会丢更新',
+  tools:['dotnet-counters 看 GC 次数、线程池、内存','对比压测时 Gen0/Gen2 GC 的变化']},
+ {n:'崩溃恢复',tech:'AOF、Checkpoint、Recovery',tool:'NUnit：读测试、跑测试、写测试',
+  goal:['WAL 思想：先写日志再确认','Checkpoint 和 AOF 如何配合缩短恢复时间','精读最近的 AOF 修复：#2454 FLUSHDB 恢复丢数据'],
+  code:['libs/server/AOF/','libs/server/GarnetCheckpointManager.cs'],
+  exp:'开启 AOF，写数据后 kill -9，重启前预测哪些 key 还在，再验证',
+  tools:['dotnet test --filter 只跑一个测试','把 #2454 的修复回滚，看测试如何失败']},
+ {n:'复制',tech:'主从同步、无盘同步、复制延迟',tool:'Docker Compose 起多节点',
+  goal:['全量同步和增量同步（对照 Kafka follower 拉日志）','磁盘同步和无盘同步的取舍','异步复制下，主节点挂掉会丢什么'],
+  code:['libs/cluster/Server/Replication/','test/cluster/Garnet.test.cluster.replication/'],
+  exp:'主节点持续写入时断开从节点，预测重连后走全量还是增量同步',
+  tools:['docker compose 起 1 主 2 从','用 tc 或断网模拟网络分区']},
+ {n:'故障转移',tech:'Failover、Gossip、故障注入',tool:'dotnet-dump / dotnet-trace 事后诊断',
+  goal:['谁来判定主节点挂了：Gossip 和人工 failover','故障转移期间的写入准入控制','故障注入：在测试里制造精确时序的失败'],
+  code:['libs/cluster/Server/Failover/','libs/common/Testing/ExceptionInjectionType.cs'],
+  exp:'写入中途杀掉主节点并提升从节点，统计丢了多少写入，和你的预测对比',
+  tools:['dotnet-dump 抓进程快照看卡住的线程','dotnet-trace 采样分析热点']},
+ {n:'补课与输出',tech:'共识算法 + 服务层韧性模式',tool:'GitHub PR 与 CI 流程',
+  goal:['Raft：Garnet 没有的强一致选主（DDIA 第 9 章）','重试、超时、熔断、隔板：Polly / Microsoft.Extensions.Resilience','把 Garnet 的复制模型和 Raft 做一次对比'],
+  code:['.github/workflows/ci.yml','test/'],
+  exp:'用 Polly 给一个 Garnet 客户端加重试和熔断，再故意杀掉服务端观察表现',
+  tools:['gh CLI 读 PR、看 CI 日志','提一个小 PR：文档、测试或小修复']}
+];
+const F=[
+ {t:'崩溃恢复（AOF、Checkpoint）',l:3,w:'libs/server/AOF/ 有完整实现，最近多个 commit 在修恢复 bug，是现成案例。'},
+ {t:'主从复制',l:3,w:'libs/cluster/Server/Replication/，支持磁盘和无盘同步，有 6 个复制专项测试项目。'},
+ {t:'故障转移',l:3,w:'libs/cluster/Server/Failover/，区分主节点侧和从节点侧的流程。'},
+ {t:'故障注入测试',l:3,w:'ExceptionInjectionType 在复制、网络、故障转移的关键时刻注入失败，正是 resilience 团队的常用手法。'},
+ {t:'分片与数据迁移',l:3,w:'HashSlot 和 Migration/，与 Redis Cluster 模型一致。'},
+ {t:'可观测性与运维',l:2,w:'有 INFO、慢日志、延迟指标。<span>补：dotnet-counters；入职后大概率会用到 Kusto/KQL。</span>'},
+ {t:'共识算法（Raft/Paxos）',l:0,w:'Garnet 采用异步主从复制，没有共识协议。<span>补：Raft 论文和 DDIA 第 9 章。</span>'},
+ {t:'服务层韧性模式',l:0,w:'重试、超时、熔断、限流不在存储引擎里。<span>补：Polly / Microsoft.Extensions.Resilience。</span>'}
+];
+const CK=[
+ [['s1-what','知道 Garnet 是什么：微软用 C# 写的 Redis'],['s1-sdk','装好 .NET 10 SDK'],['s1-run','编译并启动 Garnet'],['s1-setget','用 Python 做 SET / GET，知道值是 bytes'],['s1-args','看懂 dotnet run 里 -- 前后两半参数'],['s1-program','读 Program.cs：程序从哪里开始'],['s1-struct','C# 基础：class 和 struct 的区别'],['s1-generic','C# 基础：泛型和接口'],['s1-debug','用调试器单步走完一个 GET'],['s1-cli','dotnet build / run / test 常用参数']],
+ [['s2-span','Span 和 PinnedSpanByte：不拷贝地传数据'],['s2-unsafe','unsafe 和指针'],['s2-gc','为什么高性能 C# 要躲开 GC'],['s2-pipe','pipeline 吞吐实验'],['s2-git','git log / blame / bisect']],
+ [['s3-log','日志结构存储与三段式日志'],['s3-index','Hash Index：索引只存地址'],['s3-tier','冷数据落盘实验'],['s3-bdn','写一个 BenchmarkDotNet 基准']],
+ [['s4-epoch','LightEpoch：无锁回收内存'],['s4-rmw','Upsert 与 RMW 的区别'],['s4-pending','PENDING：读到磁盘数据时'],['s4-incr','并发 INCR 实验'],['s4-counters','dotnet-counters 观察 GC']],
+ [['s5-aof','用 AOF 让数据扛过重启'],['s5-recover','验证 --recover：写账本和读账本是两件事'],['s5-ckpt','Checkpoint：快照和流水账怎么配合'],['s5-code','读 AOF 写入与重放的代码'],['s5-2454','精读 #2454：FLUSHDB 恢复丢数据'],['s5-kill9','kill -9 崩溃实验'],['s5-nunit','dotnet test --filter 跑单个测试']],
+ [['s6-sync','全量同步与增量同步'],['s6-diskless','磁盘同步与无盘同步'],['s6-loss','异步复制下主节点挂了会丢什么'],['s6-compose','Docker Compose 起 1 主 2 从'],['s6-part','模拟网络分区']],
+ [['s7-detect','谁来判定主节点挂了'],['s7-inject','故障注入：精确时序的失败'],['s7-failover','杀主提升从，统计丢失的写入'],['s7-dump','dotnet-dump / dotnet-trace']],
+ [['s8-raft','Raft 与 DDIA 第 9 章'],['s8-polly','Polly：重试、超时、熔断'],['s8-cmp','Garnet 复制模型对比 Raft'],['s8-pr','提一个小 PR']]
+];
+let ST={},canWrite=true,dbRef=null,LOCAL=false;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const isDone=id=>!!(ST[id]&&ST[id].done);
+const cnt=i=>CK[i].filter(x=>isDone(x[0])).length;
+const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const route=document.getElementById('route'),vlist=document.getElementById('vlist'),card=document.getElementById('card');
+let h='';
+P.forEach((p,i)=>{h+=`<div class="h" data-i="${i}" style="--c:var(--tech)"><small>第 ${i+1} 站<span class="here" data-here="${i}" hidden>在这</span></small><b>${p.n}</b><span class="mini"><i data-bar="${i}"></i></span><span class="cnt" data-cnt="${i}">0/${CK[i].length}</span></div>`});
+P.forEach((p,i)=>{h+=`<div class="rail${i?'':' first'}${i===P.length-1?' last':''}" data-i="${i}" style="--c:var(--tech)"></div>`});
+P.forEach((p,i)=>{h+=`<div class="tx" data-i="${i}" style="--c:var(--tech)">${esc(p.tech)}</div>`});
+P.forEach((p,i)=>{h+=`<div class="rail${i?'':' first'}${i===P.length-1?' last':''}" data-i="${i}" style="--c:var(--tool)"></div>`});
+P.forEach((p,i)=>{h+=`<div class="tx" data-i="${i}" style="--c:var(--tool)">${esc(p.tool)}</div>`});
+route.innerHTML=h;
+vlist.innerHTML=P.map((p,i)=>`<li data-i="${i}" tabindex="0" role="button"><b>第 ${i+1} 站 · ${p.n} <span class="here" data-here="${i}" hidden>在这</span> <span class="cnt" data-cnt="${i}">0/${CK[i].length}</span></b><span class="mini"><i data-bar="${i}"></i></span><span class="t1">${esc(p.tech)}</span><span class="t2">${esc(p.tool)}</span></li>`).join('');
+document.getElementById('rows').innerHTML=F.map(f=>`<div class="row"><b>${esc(f.t)}</b><span class="lvl l${f.l}"><i></i><i></i><i></i><em>${['不覆盖','','部分','覆盖好'][f.l]}</em></span><p>${f.w}</p></div>`).join('');
+const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+const statusText=()=>!dbRef?'进度读取中…':!canWrite?'进度只读。':LOCAL?'勾选会保存在你自己的浏览器里，只有你看得到。':'勾选会自动保存，Claude 也会在每节课后帮你更新。';
+function show(i){
+  const p=P[i];
+  document.querySelectorAll('[data-i]').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
+  card.innerHTML=`<h3>第 ${i+1} 站 · ${p.n}　<span class="cnt">完成 ${cnt(i)}/${CK[i].length}</span></h3><p class="status" id="st">${statusText()}</p>`+
+   `<ul class="ck">${CK[i].map(([id,t])=>{const d=ST[id];return `<li><label class="${isDone(id)?'done':''}"><input type="checkbox" data-ck="${id}" ${isDone(id)?'checked':''} ${dbRef&&canWrite?'':'disabled'}><span>${esc(t)}</span>${isDone(id)&&d.date?`<span class="d">${esc(d.date)}</span>`:''}</label></li>`}).join('')}</ul><div class="cols">`+
+   `<div class="c1"><h4>技术：${esc(p.tech)}</h4><ul>${li(p.goal)}</ul></div>`+
+   `<div class="c2"><h4>读代码 + 实验</h4><ul>${p.code.map(c=>`<li><code>${esc(c)}</code></li>`).join('')}<li>${esc(p.exp)}</li></ul></div>`+
+   `<div class="c3"><h4>工具：${esc(p.tool)}</h4><ul>${li(p.tools)}</ul></div></div>`;
+  const v=vlist.children[i];
+  if(getComputedStyle(vlist).display!=='none')v.after(card);else if(card.previousElementSibling!==vlist)vlist.after(card);
+}
+const pick=e=>{const t=e.target.closest('[data-i]');if(t&&!t.closest('.card'))show(+t.dataset.i)};
+route.addEventListener('click',pick);vlist.addEventListener('click',pick);
+vlist.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+function paint(){
+  const tot=CK.flat().length,dn=CK.flat().filter(x=>isDone(x[0])).length;
+  let here=CK.findIndex((c,i)=>cnt(i)<c.length);if(here<0)here=CK.length-1;
+  CK.forEach((c,i)=>{
+    document.querySelectorAll(`[data-cnt="${i}"]`).forEach(e=>e.textContent=`${cnt(i)}/${c.length}`);
+    document.querySelectorAll(`[data-bar="${i}"]`).forEach(e=>e.style.width=(100*cnt(i)/c.length)+'%');
+    document.querySelectorAll(`[data-here="${i}"]`).forEach(e=>e.hidden=i!==here);
+  });
+  document.getElementById('pHere').textContent=`第 ${here+1} 站 · ${P[here].n}`;
+  document.getElementById('pHereBar').style.width=(100*cnt(here)/CK[here].length)+'%';
+  document.getElementById('pHereTxt').textContent=`这一站完成 ${cnt(here)} / ${CK[here].length} 项`;
+  document.getElementById('pAll').textContent=`${dn} / ${tot} 项 · ${Math.round(100*dn/tot)}%`;
+  document.getElementById('pAllBar').style.width=(100*dn/tot)+'%';
+  const last=Object.entries(ST).filter(([k,v])=>v&&v.done&&v.date).sort((a,b)=>String(b[1].date).localeCompare(String(a[1].date)))[0];
+  const name=last&&CK.flat().find(x=>x[0]===last[0]);
+  document.getElementById('pLast').textContent=name?`最近完成：${name[1]}（${last[1].date}）`:'还没有完成的项目';
+}
+card.addEventListener('change',async e=>{
+  const id=e.target.dataset&&e.target.dataset.ck;if(!id||!dbRef)return;
+  const done=e.target.checked;e.target.disabled=true;
+  try{await dbRef.doc('progress/'+id).set(done?{done:true,date:today()}:{done:false})}
+  catch(err){e.target.checked=!done;canWrite=false;const s=document.getElementById('st');if(s)s.textContent='保存失败，进度只读。'}
+  e.target.disabled=!canWrite;
+});
+const mq=window.matchMedia('(max-width:1000px)');
+let cur=0;const orig=show;
+mq.addEventListener('change',()=>{const o=document.querySelector('.h.on');orig(o?+o.dataset.i:0)});
+show(0);paint();
+/* Outside Claude (e.g. on steveqwang.github.io) there is no shared store:
+   keep each visitor's ticks in their own browser instead. */
+function useLocal(){
+  const KEY='garnet-roadmap-progress';
+  try{ST=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){ST={}}
+  LOCAL=true;
+  dbRef={doc:p=>({set:async v=>{ST[p.split('/')[1]]=v;localStorage.setItem(KEY,JSON.stringify(ST));const o=document.querySelector('.h.on');paint();show(o?+o.dataset.i:cur)}})};
+  paint();show(0);
+}
+(async()=>{
+  if(!window.claude||!window.claude.use){useLocal();return}
+  const t=setTimeout(()=>{const s=document.getElementById('st');if(s&&!dbRef)s.textContent='暂时读不到进度，稍后再看。'},10000);
+  try{
+    const db=await window.claude.use('db');
+    if(!db){clearTimeout(t);useLocal();return}
+    try{const u=await window.claude.use('user');const o=u&&u.isOwner?await u.isOwner():null;if(o===false)canWrite=false}catch(e){}
+    db.collection('progress').onSnapshot(snap=>{
+      clearTimeout(t);dbRef=db;ST={};
+      snap.docs.forEach(d=>{const v=d.data();if(v)ST[d.id]=v});
+      const o=document.querySelector('.h.on');paint();show(o?+o.dataset.i:cur);
+    },err=>{clearTimeout(t);const s=document.getElementById('st');if(s)s.textContent='进度读取失败。'});
+  }catch(e){clearTimeout(t);useLocal()}
+})();
+}
+</script>
+</body>
+</html>

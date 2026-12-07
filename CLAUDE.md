@@ -7,7 +7,7 @@ Deployed to GitHub Pages by GitHub Actions on every push to `main`.
 
 ```
 src/
-  data/profile.ts       ← ALL personal content: hero, experience, skills, education, life, contact links
+  data/profile.ts       ← ALL personal content: About text, experience, skills, education, life, contact links
   i18n/ui.ts            ← interface text (nav, buttons, empty states), English + Chinese
   content/
     blog/tech/          ← technical posts, one .md file each
@@ -222,7 +222,8 @@ The "Principles" essay keeps its 家庭与人际关系 section as a heading only
 
 Everything is in `src/data/profile.ts`. To add a social platform, add one line to `links`
 (it appears on the Contact page and in the footer). The Microsoft entry under `experience`
-has a TODO for title, start date and bullets.
+has a TODO for the start date. Its level is deliberately not published.
+Keep the About page short: a few sentences up top; each job's bullets stay folded under "Details".
 
 ## Deploy
 

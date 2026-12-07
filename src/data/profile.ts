@@ -27,46 +27,30 @@ export const links = [
   { id: 'github', label: 'GitHub', handle: 'steveqwang', href: 'https://github.com/steveqwang' },
 ];
 
-export const hero = {
-  // Replaced on 2026-12 (was: 'Open to AI Agent / Forward Deployed / AI Engineer roles' /
-  // '正在寻找 AI Agent / Forward Deployed / AI 工程师 机会').
-  eyebrow: T('Joining Microsoft · M365 Storage Fabric', '即将加入微软 · M365 Storage Fabric 团队'),
-  tagline: T('AI agents & the platforms behind them.', 'AI Agent 与其背后的平台。'),
-  lead: T(
-    'Senior software engineer building AI agent systems — orchestration, MCP tool integration, tool calling, human-in-the-loop — and the reliable backend platforms they run on. Ex-Amazon · CMU ECE · Beijing.',
-    '高级软件工程师，专注 AI Agent 系统（编排、MCP 工具集成、工具调用、人工审批）及其可靠的后端平台。前亚马逊 · CMU 电子与计算机工程硕士 · 北京。',
-  ),
-  emailCta: T('Email me', '发邮件'),
-  resumeCta: T('Resume (PDF)', '简历 PDF'),
-};
-
-export const stats = [
-  { n: '100K+', t: T('peak QPS services at Amazon', '亚马逊服务峰值 QPS') },
-  { n: '−98%', t: T('external API calls after sync redesign', '同步重构后外部 API 调用') },
-  { n: '7.5×', t: T('pipeline throughput after refactor', '数据管道吞吐提升') },
-  { n: '5 mo', t: T('agent from design to company-wide rollout', 'Agent 从设计到全公司上线') },
-];
-
 export const about = {
   label: T('About', '关于我'),
-  heading: T('I build AI agent systems and make them reliable in production.', '我构建 AI Agent 系统，并让它们在生产环境可靠运行。'),
+  heading: T('Hi, I’m Steve.', '你好，我是王宇。'),
   // These paragraphs may contain <strong> tags.
   paragraphs: [
-    T('Hi, I’m Steve. I’m an optimistic, curious engineer who loves turning ambitious ideas into things people actually use. I learn fast, enjoy hard problems, and bring steady energy to the teams I work with. I’m always looking for the next thing to grow into.', '你好，我是 Steve。我是一个乐观、好奇的工程师，喜欢把有野心的想法变成真正有人用的产品。我学得快，享受解决难题，也总能给团队带来积极稳定的能量，一直在寻找下一个成长的方向。'),
-    T('At <strong>Cobo</strong>, a digital asset custody company, I helped build an internal AI agent platform from the ground up and led an MCP-based tool-integration layer with centralized tool management and tiered, role-based access to business systems. I also owned a workforce-analytics agent end to end and built compliance backends from scratch.', '在数字资产托管公司 <strong>Cobo</strong>，我从零参与搭建内部 AI Agent 平台，主导基于 MCP 的工具集成层（集中工具管理、分级权限），端到端负责人效分析 Agent，并从零构建合规后端。'),
-    T('Before that I co-founded a startup and shipped its social app full-stack, and worked as a backend engineer at <strong>Amazon</strong> on the Selling Partner API. I hold an M.S. in ECE from <strong>Carnegie Mellon</strong>, am fluent in English and Mandarin, and work well in async, documentation-driven teams.', '此前我联合创办创业公司并全栈交付社交应用，也曾在<strong>亚马逊</strong> Selling Partner API 担任后端工程师。<strong>卡内基梅隆大学</strong>电子与计算机工程硕士，中英文流利，擅长异步、文档驱动的协作。'),
+    T('I’m a software engineer working on AI agent systems and the backend platforms they run on. I’m about to join <strong>Microsoft</strong> on M365 Storage Fabric, which takes me from the agent layer down to storage.',
+      '我是软件工程师，做 AI Agent 系统和支撑它们的后端平台。即将加入<strong>微软</strong> M365 Storage Fabric，从 Agent 这一层往下走到存储。'),
+    T('Before that I helped build an internal agent platform and its MCP tool layer at <strong>Cobo</strong>, co-founded a startup and shipped its app end to end, and worked on high-traffic backend services for the Selling Partner API at <strong>Amazon</strong>. I studied ECE at <strong>Carnegie Mellon</strong>.',
+      '此前在 <strong>Cobo</strong> 参与从零搭建内部 Agent 平台和它的 MCP 工具层；联合创办过一家公司，把一个应用从零做到上线；在<strong>亚马逊</strong> Selling Partner API 做高流量后端服务。硕士毕业于<strong>卡内基梅隆大学</strong>电子与计算机工程专业。'),
+    T('This site is where I keep learning maps and notes on LLMs, agent systems, distributed systems and AI engineering, plus essays, a bookshelf and a travel log.',
+      '这个网站放我在大模型、Agent 系统、分布式系统和 AI 工程上的学习地图和笔记，也放随笔、书架和旅行记录。'),
   ],
 };
 
-export type Job = { role: Bi; org: string; meta: Bi; bullets: Bi[]; tags: string[] };
+export type Job = { role: Bi; org: string; meta: Bi; summary?: Bi; bullets: Bi[]; tags: string[] };
 
 export const experience = {
   label: T('Experience', '工作经历'),
   heading: T('Where I’ve worked', '经历'),
   jobs: [
-    // TODO(Steve): fill in your title, start date and a line or two once you join.
-    { role: T('M365 Storage Fabric', 'M365 Storage Fabric 团队'), org: 'Microsoft', meta: T('Incoming', '即将加入'), bullets: [], tags: [] },
+    // TODO(Steve): add the start date once you join.
+    { role: T('Senior Software Engineer, M365 Storage Fabric', '高级软件工程师 · M365 Storage Fabric'), org: 'Microsoft', meta: T('Beijing · Incoming', '北京 · 即将加入'), bullets: [], tags: [] },
     { role: T('Senior Software Engineer, Enterprise Platforms & AI Infrastructure', '高级软件工程师 · 企业平台与 AI 基础设施'), org: 'Cobo', meta: T('Digital asset custody · Beijing · Dec 2024 – Sep 2026', '数字资产托管 · 北京 · 2024.12 – 2026.09'),
+      summary: T('Helped build the internal AI agent platform from scratch and led its MCP-based tool-integration layer.', '从零参与搭建公司内部 AI Agent 平台，主导基于 MCP 的工具集成层。'),
       bullets: [
         T('Helped build an internal AI agent platform from the ground up — personal AI assistants for business queries, task execution and workflow automation. Contributed to model integration and inference serving, agent orchestration, sub-agent scheduling and tool/function calling.', '从零参与搭建公司内部 AI Agent 平台，为员工提供业务查询、任务执行与流程自动化的个人 AI 助理；参与模型接入与推理服务、Agent 编排、子 Agent 调度与工具调用。'),
         T('Led development of an MCP-based tool-integration layer (FastMCP, OpenAPI import, custom tools) with centralized tool management and tiered, role-based authorization.', '主导基于 MCP 的工具集成层开发（FastMCP、OpenAPI 导入、自定义工具），实现集中化工具管理与分级权限控制。'),
@@ -75,12 +59,14 @@ export const experience = {
         T('Built compliance backends (KYC/KYT) from scratch across microservices, integrating multiple third-party vendor APIs; access-control and security hardening.', '从零构建 KYC/KYT 合规后端，横跨多个微服务并对接多家第三方供应商 API；负责权限控制与安全加固。'),
       ], tags: ['AI Agents', 'MCP', 'Python', 'Tool Calling', 'Backend'] },
     { role: T('Co-founder & Full-Stack Developer', '联合创始人 · 全栈开发'), org: 'SparkTech', meta: T('Startup · Beijing · Nov 2023 – Oct 2024', '创业公司 · 北京 · 2023.11 – 2024.10'),
+      summary: T('Co-founded the company and built its social app across iOS, Android and WeChat Mini Program.', '联合创办，全栈交付一款覆盖 iOS、Android 和微信小程序的社交应用。'),
       bullets: [
         T('Owned architecture, full-stack development and launch of a social app across iOS, Android and WeChat Mini Program.', '负责一款社交应用的架构、全栈开发与上线，覆盖 iOS、Android 与微信小程序。'),
         T('Backend with Spring Boot, Node.js and MySQL: REST APIs, data models, SQL tuning, Nginx load balancing.', '后端采用 Spring Boot、Node.js、MySQL：REST API、数据建模、SQL 优化、Nginx 负载均衡。'),
         T('Client features with Vue, Element UI and Android (Java); also worked across product, operations and fundraising.', '使用 Vue、Element UI、Android (Java) 开发客户端，并参与产品迭代、运营与融资。'),
       ], tags: ['Full-Stack', 'Spring Boot', 'Node.js', 'Vue', 'Android'] },
     { role: T('Software Development Engineer (Backend)', '软件开发工程师（后端）'), org: 'Amazon', meta: T('Selling Partner API · Beijing · Feb 2022 – Oct 2023', 'Selling Partner API · 北京 · 2022.02 – 2023.10'),
+      summary: T('Order APIs and data pipelines behind a service peaking at 100K+ QPS.', '峰值 10 万+ QPS 服务背后的订单 API 与数据管道。'),
       bullets: [
         T('Contributed to the next-generation Orders API and independently designed order data models used by downstream services.', '参与新一代 Orders API 开发，独立设计下游服务使用的订单数据模型。'),
         T('Built low-latency APIs covering 200+ transaction metrics in a service peaking at 100K+ QPS, on Kubernetes and Docker.', '构建覆盖 200+ 交易指标的低延迟 API，服务峰值 10 万+ QPS，部署于 Kubernetes/Docker。'),
@@ -88,21 +74,10 @@ export const experience = {
         T('Cut core API latency ~70% via SQL tuning and multithreading; batch precomputation cut server CPU ~55%.', '通过 SQL 调优与多线程将核心 API 延迟降低约 70%；批量预计算使服务器 CPU 降低约 55%。'),
       ], tags: ['Java', 'Distributed Systems', 'Kafka', 'Kubernetes'] },
     { role: T('SDE Intern (Backend)', '软件开发实习生（后端）'), org: 'Amazon (eero)', meta: T('San Francisco, CA · Apr – Sep 2021', '美国旧金山 · 2021.04 – 2021.09'),
+      summary: T('Device-status data model, Scala backend controls and Kotlin Android controls.', '设备状态数据模型，Scala 后端控制与 Kotlin Android 控件。'),
       bullets: [T('Redesigned a device-status data model with cloud and mobile teams; built backend controls in Scala and Android controls in Kotlin.', '与云端和移动团队重新设计设备状态数据模型；用 Scala 开发后端控制、Kotlin 开发 Android 控件。')],
       tags: ['Scala', 'Kotlin', 'Pandas'] },
   ] as Job[],
-};
-
-export const work = {
-  label: T('Selected work', '核心能力'),
-  heading: T('What I bring', '我能带来什么'),
-  items: [
-    { icon: '◆', title: T('AI Agent Systems', 'AI Agent 系统'), body: T('Agent orchestration and sub-agent scheduling, tool/function calling, prompt & context configuration, human-in-the-loop approvals, monitoring and evaluation — taken from prototype to company-wide production use.', 'Agent 编排与子 Agent 调度、工具调用、提示词与上下文配置、人工审批、监控与评估——从原型到全公司生产使用。'), tags: ['Orchestration', 'HITL', 'Eval'] },
-    { icon: '⬡', title: T('MCP Tool Integration', 'MCP 工具集成'), body: T('An MCP-based integration layer that lets agents use business systems safely: OpenAPI import, custom tools, centralized tool management and tiered, role-based access.', '基于 MCP 的集成层，让 Agent 安全调用业务系统：OpenAPI 导入、自定义工具、集中管理与分级权限。'), tags: ['MCP', 'FastMCP', 'RBAC'] },
-    { icon: '▲', title: T('Platform & Distributed Backend', '平台与分布式后端'), body: T('High-traffic APIs (100K+ QPS peaks), Kafka data pipelines, compliance microservices and multi-vendor API integration, with a track record of large latency and throughput wins.', '高流量 API（峰值 10 万+ QPS）、Kafka 数据管道、合规微服务与多供应商 API 集成，多次显著降低延迟、提升吞吐。'), tags: ['Java', 'Python', 'Kafka'] },
-    { icon: '●', title: T('Full-Stack Product Building', '全栈产品开发'), body: T('Shipped a cross-platform social app as co-founder — iOS, Android and WeChat Mini Program — from technology selection through launch.', '作为联合创始人交付跨平台社交应用（iOS、Android、微信小程序），从技术选型到上线。'), tags: ['Vue', 'Node.js', 'Mobile'] },
-  ],
-  note: T('Most of my recent work is on internal, proprietary systems, so it’s described here at a capability level. Happy to walk through architecture and trade-offs in conversation.', '近期工作多为公司内部系统，此处仅从能力层面描述，欢迎面谈时详细交流架构与取舍。'),
 };
 
 export const skills = {
@@ -143,19 +118,9 @@ export const contact = {
   heading: T('Say hello.', '打个招呼吧。'),
 };
 
-// The old single page's section links, kept as the About page's in-page nav.
-export const aboutNav = [
-  { id: 'about', t: T('About', '关于') },
-  { id: 'experience', t: T('Experience', '经历') },
-  { id: 'work', t: T('Work', '能力') },
-  { id: 'skills', t: T('Skills', '技能') },
-  { id: 'education', t: T('Education', '教育') },
-  { id: 'life', t: T('Life', '生活') },
-];
-
 export const personLd = {
   '@context': 'https://schema.org', '@type': 'Person', name: 'Yu (Steve) Wang', alternateName: '王宇',
-  jobTitle: 'Senior Software Engineer, AI Agents & Platform', email: 'mailto:steveqwang@outlook.com',
+  jobTitle: 'Senior Software Engineer', email: 'mailto:steveqwang@outlook.com',
   address: { '@type': 'PostalAddress', addressLocality: 'Beijing', addressCountry: 'CN' },
   alumniOf: ['Carnegie Mellon University', 'The Ohio State University'],
   sameAs: ['https://www.linkedin.com/in/yuwang-steve/', 'https://github.com/steveqwang'], url: 'https://steveqwang.github.io/',
@@ -182,7 +147,7 @@ export const now = {
   updatedText: T('Updated December 2026', '更新于 2026 年 12 月'),
   items: [
     T('Joining Microsoft, on the M365 Storage Fabric team.', '即将加入微软 M365 Storage Fabric 团队。'),
-    T('Building an interactive learning roadmap for Garnet.', '在做一个 Garnet 学习路线的交互页面。'),
+    T('Working through my Garnet learning roadmap: storage engine first, then recovery and replication.', '按自己的 Garnet 学习路线推进：先存储引擎，再崩溃恢复和复制。'),
     T('Rebuilding this site as a place for long-term writing.', '把这个网站重建成长期写作的地方。'),
   ],
 };
