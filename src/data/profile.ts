@@ -166,14 +166,3 @@ export const home = {
   ],
 };
 
-// The /now block: what you're focused on at the moment. Update `updated` when you edit it.
-export const now = {
-  updated: '2026-12',
-  label: T('Now', '近况'),
-  updatedText: T('Updated December 2026', '更新于 2026 年 12 月'),
-  items: [
-    T('Joining Microsoft, on the M365 Storage Fabric team.', '即将加入微软 M365 Storage Fabric 团队。'),
-    T('Working through my Garnet learning roadmap: storage engine first, then recovery and replication.', '按自己的 Garnet 学习路线推进：先存储引擎，再崩溃恢复和复制。'),
-    T('Rebuilding this site as a place for long-term writing.', '把这个网站重建成长期写作的地方。'),
-  ],
-};
