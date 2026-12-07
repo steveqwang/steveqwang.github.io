@@ -3,6 +3,8 @@
 //   data-tilt      the element leans towards the pointer, with a moving sheen
 //                  (CSS reads --rx, --ry, --mx, --my; see .tilt in global.css)
 //   data-count     a number counts up from 0 the first time it scrolls into view
+//   data-pills     a row of toggle buttons (aria-pressed): the outline of the
+//                  pressed one slides to the next one pressed
 //   data-reveal    fades/slides in the first time it scrolls into view;
 //                  children marked data-reveal-child follow one after another
 // Plus: the header turns frosted once the page scrolls.
@@ -33,6 +35,27 @@ if (nav && pill && fine) {
   }));
   nav.addEventListener('pointerleave', () => { pill.style.opacity = '0'; shown = false; });
 }
+
+// ── Pills: the pressed outline slides between buttons ──
+document.querySelectorAll<HTMLElement>('[data-pills]').forEach((g) => {
+  const mark = document.createElement('span');
+  mark.className = 'pill-mark'; mark.setAttribute('aria-hidden', 'true');
+  g.prepend(mark);
+  g.classList.add('has-mark');
+  const place = (animate: boolean) => {
+    const b = g.querySelector<HTMLElement>('button[aria-pressed="true"]');
+    if (!b) { mark.style.opacity = '0'; return; }
+    if (!animate || still) mark.style.transition = 'none';
+    Object.assign(mark.style, {
+      opacity: '1', width: `${b.offsetWidth}px`, height: `${b.offsetHeight}px`,
+      transform: `translate(${b.offsetLeft}px, ${b.offsetTop}px)`,
+    });
+    if (!animate || still) { void mark.offsetWidth; mark.style.transition = ''; }
+  };
+  place(false);
+  new MutationObserver(() => place(true)).observe(g, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+  new ResizeObserver(() => place(false)).observe(g);
+});
 
 // ── Glow: cards inside [data-glow] light their border near the pointer ──
 document.querySelectorAll<HTMLElement>('[data-glow]').forEach((box) => {

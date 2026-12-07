@@ -34,7 +34,7 @@ const langAttr = (e: Entry) => (e.bi ? undefined : e.lang === 'zh' ? 'zh-CN' : '
 ---
 <div class="stream">
   {filters && usedTopics.length > 1 && (
-    <div class="filters" role="group" aria-label={ui.stream.filter.en}>
+    <div class="filters" data-pills role="group" aria-label={ui.stream.filter.en}>
       <button type="button" data-topic="" aria-pressed="true"><T t={ui.stream.all} /> <span class="n">{counted.length}</span></button>
       {topics.map((t) => (
         <button type="button" data-topic={t.id} aria-pressed="false" style={`--c:${t.color}`} disabled={!counts[t.id]}>

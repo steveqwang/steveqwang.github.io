@@ -435,6 +435,12 @@ a.proj:hover { translate: 0 -3px; }
 [data-vt='lang']::view-transition-new(root) { animation: .3s ease-out both vt-in; }
 @keyframes fade-out { to { opacity: 0; } }
 
+/* Pills (data-pills): one outline that slides to the pressed button. */
+[data-pills] { position: relative; }
+.pill-mark { position: absolute; left: 0; top: 0; border: 1px solid var(--fg); border-radius: 99px; pointer-events: none; opacity: 0;
+  transition: transform .45s cubic-bezier(.3,.7,.1,1), width .45s cubic-bezier(.3,.7,.1,1), height .45s, opacity .2s; }
+[data-pills].has-mark button[aria-pressed='true'] { border-color: transparent !important; }
+
 /* Tilt (data-tilt): leans towards the pointer; a sheen follows it. */
 .tilt { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s cubic-bezier(.2,.7,.2,1); will-change: transform; }
 .tilt.tilting { transition: transform .12s linear; }

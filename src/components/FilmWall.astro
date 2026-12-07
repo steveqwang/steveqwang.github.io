@@ -30,7 +30,7 @@ const t = {
 ---
 <div class="films">
   <p class="f-intro"><T t={t.intro} /></p>
-  <div class="f-chips" role="group" aria-label="Genre">
+  <div class="f-chips" data-pills role="group" aria-label="Genre">
     <button type="button" data-g="" aria-pressed="true"><T t={t.all} /> <span>{items.length}</span></button>
     {counts.map((g) => (
       <button type="button" data-g={[g.k, ...(g.also ?? [])].join(',')} aria-pressed="false" style={`--g:${g.c}`}><i></i><T t={T_(g.en, g.k)} /> <span>{g.n}</span></button>
