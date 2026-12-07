@@ -1,0 +1,98 @@
+---
+// Favourite films and series (five stars in my film log), as typographic posters.
+// Genre chips filter the wall. Each poster links to its Douban page.
+// Data: src/data/films.ts.
+import T from './T.astro';
+import { films } from '../data/films';
+import { T as T_ } from '../data/profile';
+
+// One colour per main genre; a film takes the first genre it matches, in this order.
+const groups = [
+  { k: '动画', en: 'Animation', c: '#1f7a74' },
+  { k: '科幻', en: 'Sci-fi', c: '#2d3a8c' },
+  { k: '犯罪', en: 'Crime', c: '#2b2b2f' },
+  { k: '历史', en: 'History', c: '#6b5a2e', also: ['战争', '传记'] },
+  { k: '爱情', en: 'Romance', c: '#a33a5b' },
+  { k: '喜剧', en: 'Comedy', c: '#c2611f' },
+  { k: '剧情', en: 'Drama', c: '#7a2430' },
+];
+const groupOf = (g: string) => groups.find((x) => [x.k, ...(x.also ?? [])].some((k) => g.includes(k))) ?? groups[groups.length - 1];
+const items = films.map((f) => {
+  const series = /第.季/.test(f.t);
+  const title = f.t.replace(/\s*第.季$/, '');
+  return { ...f, title, series, grp: groupOf(f.g) };
+});
+const counts = groups.map((g) => ({ ...g, n: items.filter((i) => i.g.split('/').some((x) => [g.k, ...(g.also ?? [])].includes(x))).length })).filter((g) => g.n > 0);
+const t = {
+  intro: T_(`The ${films.length} films and series I gave five stars. Only favourites, not everything watched.`, `我打了五星的 ${films.length} 部电影和剧。只放最喜欢的，不放看过的全部。`),
+  all: T_('All', '全部'), series: T_('Series', '剧集'),
+};
+---
+<div class="films">
+  <p class="f-intro"><T t={t.intro} /></p>
+  <div class="f-chips" role="group" aria-label="Genre">
+    <button type="button" data-g="" aria-pressed="true"><T t={t.all} /> <span>{items.length}</span></button>
+    {counts.map((g) => (
+      <button type="button" data-g={[g.k, ...(g.also ?? [])].join(',')} aria-pressed="false" style={`--g:${g.c}`}><i></i><T t={T_(g.en, g.k)} /> <span>{g.n}</span></button>
+    ))}
+  </div>
+  <ul class="wall">
+    {items.map((f) => (
+      <li data-genres={f.g}>
+        <a class="poster" href={`https://movie.douban.com/subject/${f.id}/`} target="_blank" rel="noopener" style={`--g:${f.grp.c}`} lang="zh-CN">
+          <span class="p-year">{f.y}</span>
+          <span class="p-title">{f.title}</span>
+          <span class="p-meta">{f.series && <b><T t={t.series} /></b>}{f.g.split('/').slice(0, 2).join(' · ')}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.films').forEach((root) => {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('.f-chips button')];
+    const tiles = [...root.querySelectorAll<HTMLElement>('.wall li')];
+    chips.forEach((c) => c.addEventListener('click', () => {
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      const keys = c.dataset.g ? c.dataset.g.split(',') : [];
+      tiles.forEach((li) => {
+        const gs = li.dataset.genres!.split('/');
+        li.hidden = keys.length > 0 && !gs.some((g) => keys.includes(g));
+      });
+    }));
+  });
+</script>
+
+<style>
+  .films [hidden] { display: none !important; }
+  .f-intro { color: var(--mut); font-size: 15.5px; margin-bottom: 16px; }
+  .f-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .f-chips button {
+    display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 99px;
+    border: 1px solid var(--line); background: transparent; color: var(--mut); font: 500 13.5px/1 var(--sans); cursor: pointer;
+  }
+  .f-chips button span { color: var(--faint); font-variant-numeric: tabular-nums; }
+  .f-chips i { width: 8px; height: 8px; border-radius: 50%; background: var(--g); }
+  .f-chips button:hover { color: var(--fg); border-color: var(--faint); }
+  .f-chips button[aria-pressed='true'] { color: var(--fg); border-color: var(--fg); }
+
+  .wall { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 14px 12px; }
+  .poster {
+    position: relative; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 2 / 3;
+    padding: 12px 11px 11px; border-radius: 8px; overflow: hidden; text-decoration: none; color: #fff;
+    background:
+      radial-gradient(120% 70% at 100% 0%, rgb(255 255 255 / .16), transparent 60%),
+      linear-gradient(170deg, var(--g), color-mix(in srgb, var(--g) 55%, #000));
+    box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 10px 20px -14px rgb(0 0 0 / .55);
+    transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s;
+  }
+  .poster::after { content: ''; position: absolute; inset: 6px; border: 1px solid rgb(255 255 255 / .18); border-radius: 4px; pointer-events: none; }
+  .poster:hover { color: #fff; transform: translateY(-4px) rotate(-1deg); box-shadow: 0 2px 4px rgb(0 0 0 / .14), 0 18px 30px -16px rgb(0 0 0 / .6); }
+  .p-year { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; opacity: .75; font-variant-numeric: tabular-nums; }
+  .p-title { font-size: 18px; font-weight: 750; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+  .p-meta { font-size: 11px; opacity: .78; line-height: 1.4; }
+  .p-meta b { display: inline-block; margin-right: 5px; padding: 0 5px; border-radius: 3px; background: rgb(255 255 255 / .22); font-weight: 600; }
+  @media (max-width: 520px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; } .p-title { font-size: 14.5px; } }
+  @media (prefers-reduced-motion: reduce) { .poster { transition: none; } }
+</style>

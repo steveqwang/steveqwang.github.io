@@ -1,10 +1,12 @@
 ---
-// Life: essays, the travel log and the life bookshelf.
+// Life: essays, the travel log, favourite films and the life bookshelf.
 import AreaPage from '../components/AreaPage.astro';
 import T from '../components/T.astro';
 import Stream from '../components/Stream.astro';
 import TripLog from '../components/TripLog.astro';
 import Shelf from '../components/Shelf.astro';
+import FilmWall from '../components/FilmWall.astro';
+import { films } from '../data/films';
 import { ui } from '../i18n/ui';
 import { areaColor } from '../data/areas';
 import { getPosts, getLibrary, getTrips } from '../utils/content';
@@ -17,6 +19,7 @@ const nBooks = (await getLibrary()).filter((b) => b.data.shelf === 'life').lengt
 <AreaPage title={a.title} intro={a.intro} color={areaColor.life} glyph="route" sections={[
   ...(essays.length ? [{ id: 'essays', t: a.essays, n: essays.length }] : []),
   { id: 'travel', t: a.travel, n: nTrips },
+  { id: 'films', t: a.films, n: films.length },
   { id: 'books', t: a.shelf, n: nBooks },
 ]}>
   {essays.length > 0 && (
@@ -28,6 +31,10 @@ const nBooks = (await getLibrary()).filter((b) => b.data.shelf === 'life').lengt
   <section class="area-sec" id="travel">
     <h2><T t={a.travel} /></h2>
     <TripLog />
+  </section>
+  <section class="area-sec" id="films">
+    <h2><T t={a.films} /></h2>
+    <FilmWall />
   </section>
   <section class="area-sec" id="books">
     <h2><T t={a.shelf} /></h2>

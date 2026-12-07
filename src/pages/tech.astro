@@ -5,13 +5,13 @@ import T from '../components/T.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Shelf from '../components/Shelf.astro';
 import KnowledgeMap from '../components/KnowledgeMap.astro';
-import { topics } from '../data/topics';
+import { topics, leafCount } from '../data/topics';
 import { ui } from '../i18n/ui';
 import { areaColor } from '../data/areas';
 import { getProjects, getLibrary } from '../utils/content';
 const a = ui.areas.tech;
 const projects = await getProjects();
-const nNodes = topics.reduce((s, t) => s + t.nodes.length, 0);
+const nNodes = topics.reduce((s, t) => s + leafCount(t), 0);
 const nBooks = (await getLibrary()).filter((b) => b.data.shelf === 'tech').length;
 ---
 <AreaPage title={a.title} intro={a.intro} color={areaColor.tech} glyph="tokens" sections={[

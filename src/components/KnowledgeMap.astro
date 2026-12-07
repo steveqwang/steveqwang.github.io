@@ -1,23 +1,28 @@
 ---
-// The knowledge map on /tech/: one tab per direction (src/data/topics.ts), and
-// for the chosen one, its subjects laid out in three columns (foundations, core,
-// advanced). A subject whose post exists is a solid, clickable card; the rest are
-// shown as planned. The chosen tab is kept in the URL (?track=llm).
+// The knowledge map on /tech/: one tab per direction (src/data/topics.ts) and, for
+// the chosen one, its knowledge tree: direction → branches → subjects. A subject whose
+// post exists is a solid, clickable card; the rest are shown as planned. The chosen
+// tab is kept in the URL (?track=llm).
 import T from './T.astro';
 import Glyph from './Glyph.astro';
-import { topics, levelName } from '../data/topics';
+import { topics } from '../data/topics';
 import { T as T_ } from '../data/profile';
 import { getPosts, postUrl } from '../utils/content';
 
 const posts = await getPosts();
 const byId = new Map(posts.map((p) => [p.id, p]));
 const tracks = topics.map((t) => {
-  const nodes = t.nodes.map((n) => {
-    const post = n.post ? byId.get(n.post) : undefined;
-    const href = post ? postUrl(post) : n.href;
-    return { ...n, href, done: Boolean(href), isPost: Boolean(post) };
+  const branches = t.branches.map((b) => {
+    const leaves = b.leaves.map((n) => {
+      const post = n.post ? byId.get(n.post) : undefined;
+      const href = post ? postUrl(post) : n.href;
+      return { ...n, href, done: Boolean(href), isPost: Boolean(post) };
+    });
+    return { ...b, leaves, done: leaves.filter((l) => l.done).length };
   });
-  return { ...t, nodes, done: nodes.filter((n) => n.done).length };
+  const total = branches.reduce((s, b) => s + b.leaves.length, 0);
+  const done = branches.reduce((s, b) => s + b.done, 0);
+  return { ...t, branches, total, done };
 });
 const t = {
   planned: T_('Planned', '规划中'), note: T_('Note', '笔记'), link: T_('Open', '查看'),
@@ -32,8 +37,8 @@ const t = {
       <button type="button" role="tab" id={`km-tab-${tr.id}`} aria-controls={`km-${tr.id}`} aria-selected={i === 0 ? 'true' : 'false'} data-track={tr.id} style={`--c:${tr.color}`}>
         <Glyph kind={tr.glyph} class="tab-glyph" />
         <span class="tab-name"><T t={tr.name} /></span>
-        <span class="tab-count"><T t={t.count(tr.done, tr.nodes.length)} /></span>
-        <span class="tab-bar"><i style={`width:${(tr.done / tr.nodes.length) * 100}%`}></i></span>
+        <span class="tab-count"><T t={t.count(tr.done, tr.total)} /></span>
+        <span class="tab-bar"><i style={`width:${(tr.done / tr.total) * 100}%`}></i></span>
       </button>
     ))}
   </div>
@@ -41,15 +46,19 @@ const t = {
   {tracks.map((tr, i) => (
     <div class="panel" role="tabpanel" id={`km-${tr.id}`} aria-labelledby={`km-tab-${tr.id}`} hidden={i !== 0} style={`--c:${tr.color}`}>
       <div class="p-head">
+        <span class="root"><Glyph kind={tr.glyph} class="root-glyph" /><T t={tr.name} /></span>
         <p class="scope"><T t={tr.scope} /></p>
         <a class="maplink" href={`/topics/${tr.id}/`}><T t={t.map} /></a>
       </div>
-      <div class="levels">
-        {([1, 2, 3] as const).map((lv) => (
-          <div class="level">
-            <h3><span class="lv-n">{lv}</span><T t={levelName[lv]} /></h3>
-            <ul>
-              {tr.nodes.filter((n) => n.level === lv).map((n) => (
+      <ol class="tree">
+        {tr.branches.map((b) => (
+          <li class="branch">
+            <div class="b-head">
+              <span class="b-label"><T t={b.t} /><span class="b-n">{b.done}/{b.leaves.length}</span></span>
+              <span class="b-line" aria-hidden="true"></span>
+            </div>
+            <ul class="leaves">
+              {b.leaves.map((n) => (
                 <li>
                   {n.done ? (
                     <a class="node done" href={n.href}>
@@ -61,15 +70,14 @@ const t = {
                     <div class="node plan">
                       <span class="n-t"><T t={n.t} /></span>
                       <span class="n-d"><T t={n.d} /></span>
-                      <span class="n-tag"><T t={t.planned} /></span>
                     </div>
                   )}
                 </li>
               ))}
             </ul>
-          </div>
+          </li>
         ))}
-      </div>
+      </ol>
       <p class="legend"><span><i class="k-done"></i><T t={t.legendDone} /></span><span><i class="k-plan"></i><T t={t.legendPlan} /></span></p>
     </div>
   ))}
@@ -132,26 +140,36 @@ const t = {
   .panel { margin-top: 14px; padding: 22px 22px 18px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line));
     background: color-mix(in srgb, var(--c) 4%, var(--bg)); animation: km-in .25s ease-out; }
   @keyframes km-in { from { transform: translateY(4px); } }
-  .p-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 18px; }
+  .p-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 14px; }
+  .p-head .maplink { margin-left: auto; }
   .scope { font-size: 16px; color: var(--mut); max-width: 44em; }
   .maplink { font-size: 14.5px; font-weight: 600; color: var(--c); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
   :global([data-theme='dark']) .maplink { color: color-mix(in srgb, var(--c) 55%, #fff); }
 
-  .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .level h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; font-weight: 650; color: var(--mut); }
-  .lv-n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--c); color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; }
-  .level ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .node { position: relative; display: block; padding: 12px 14px 12px; border-radius: 12px; text-decoration: none; }
-  .n-t { display: block; padding-right: 52px; font-size: 15px; font-weight: 600; line-height: 1.4; }
-  .n-d { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.55; color: var(--mut); }
-  .n-tag { position: absolute; top: 12px; right: 12px; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px; }
+  /* The tree: a spine down the left, one tick per branch, then the branch's subjects. */
+  .root { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 99px; background: var(--c); color: #fff; font-weight: 700; font-size: 15px; }
+  .p-head :global(.root-glyph) { width: 22px; height: 22px; fill: #fff; stroke: #fff; }
+  .tree { list-style: none; padding: 0; margin: 0 0 0 22px; }
+  .branch { position: relative; display: grid; grid-template-columns: 190px minmax(0, 1fr); padding: 8px 0 8px 26px; }
+  .branch::before { content: ''; position: absolute; left: 0; top: -8px; bottom: 0; width: 2px; background: color-mix(in srgb, var(--c) 40%, var(--line)); }
+  .branch:last-child::before { bottom: auto; height: 39px; }
+  .branch::after { content: ''; position: absolute; left: 0; top: 29px; width: 26px; height: 2px; background: color-mix(in srgb, var(--c) 40%, var(--line)); }
+  .b-head { display: flex; align-items: flex-start; padding-top: 12px; }
+  .b-label { flex: none; display: inline-flex; align-items: baseline; gap: 8px; max-width: 160px; padding: 4px 12px; border-radius: 10px; border: 1.5px solid var(--c); background: var(--bg); font-size: 14.5px; font-weight: 650; line-height: 1.35; }
+  .b-n { font-size: 12px; font-weight: 500; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .b-line { flex: 1; height: 2px; margin-top: 15px; min-width: 12px; background: color-mix(in srgb, var(--c) 40%, var(--line)); }
+  .leaves { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .node { position: relative; display: block; height: 100%; padding: 11px 13px; border-radius: 12px; text-decoration: none; }
+  .n-t { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+  .done .n-t { padding-right: 46px; }
+  .n-d { display: block; margin-top: 3px; font-size: 13px; line-height: 1.5; color: var(--mut); }
+  .n-tag { position: absolute; top: 11px; right: 11px; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px; }
   .node.done { background: var(--bg); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line)); box-shadow: inset 3px 0 0 var(--c); transition: transform .15s, box-shadow .15s; }
-  .node.done:hover { transform: translateX(3px); box-shadow: inset 3px 0 0 var(--c), 0 6px 18px -10px color-mix(in srgb, var(--c) 60%, transparent); color: var(--fg); }
+  .node.done:hover { transform: translateY(-2px); box-shadow: inset 3px 0 0 var(--c), 0 8px 20px -12px color-mix(in srgb, var(--c) 70%, transparent); color: var(--fg); }
   .node.done .n-tag { background: var(--c); color: #fff; }
-  .node.plan { border: 1px dashed var(--line); }
+  .node.plan { border: 1px dashed color-mix(in srgb, var(--fg) 18%, transparent); }
   .node.plan .n-t { color: var(--mut); font-weight: 550; }
   .node.plan .n-d { color: var(--faint); }
-  .node.plan .n-tag { color: var(--faint); background: var(--chip); }
 
   .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 16px; font-size: 13px; color: var(--faint); }
   .legend span { display: inline-flex; align-items: center; gap: 7px; }
@@ -162,7 +180,11 @@ const t = {
   @media (max-width: 1100px) {
     .km-tabs { grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   }
-  @media (max-width: 860px) { .levels { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 860px) {
+    .branch { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .b-line { display: none; }
+    .b-head { padding-top: 10px; }
+  }
   @media (max-width: 520px) { .panel { padding: 16px 12px 12px; } .km-tabs button { min-height: 100px; } }
   @media (prefers-reduced-motion: reduce) { .panel { animation: none; } .km-tabs button, .node.done, .km-tabs :global(.tab-glyph) { transition: none; } }
 </style>

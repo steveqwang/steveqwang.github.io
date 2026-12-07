@@ -41,7 +41,7 @@ export const ui = {
   areas: {
     tech: {
       title: T('Tech', '技术'),
-      intro: T('AI systems, LLMs, distributed systems and the foundations under them, as notes, maps and projects.', 'AI 系统、大模型、分布式和它们底下的地基：笔记、学习地图和项目。'),
+      intro: T('Distributed systems, agents, LLMs and the engineering under them, as notes, maps and projects.', '分布式、Agent、大模型，以及它们底下的工程地基：笔记、学习地图和项目。'),
       projects: T('Projects', '项目'),
       knowledge: T('Knowledge map', '知识体系'),
       writing: T('Latest writing', '最近写的'),
@@ -60,6 +60,7 @@ export const ui = {
       intro: T('Essays, trips, and the books that shaped how I live.', '随笔、旅行，以及影响我怎么生活的书。'),
       essays: T('Essays', '随笔'),
       travel: T('Travel', '旅行'),
+      films: T('Favourite films', '最爱的片子'),
       shelf: T('Bookshelf', '书架'),
     },
     recent: T('Recently updated', '最近更新'),

@@ -17,7 +17,7 @@ src/
     topics/             ← one learning map per direction: agents.md, llm.md, distributed.md, ai-eng.md (classic has none yet)
     library/            ← one .md file per book / video / article on the bookshelf
     travel/             ← one .md file per trip
-  data/topics.ts        ← the five tech directions: name, colour, scope, and the knowledge-map nodes
+  data/topics.ts        ← the five tech directions: name, colour, scope, and each one's knowledge tree
   content.config.ts     ← which fields a post / project must have (build fails if one is wrong)
   pages/                ← one file per URL (index = /, about = /about/, blog/… = /blog/…)
   components/ layouts/  ← reusable pieces (header, footer, post list, project card…)
@@ -76,7 +76,7 @@ It ends with `Complete!` if all is well. If a post has a bad field, the error na
    `src/content/blog/invest/` for investing posts.
 2. Create a file there. **The file name becomes the URL**, so use lowercase English words and hyphens:
    `src/content/blog/tech/garnet-storage-notes.md` → https://steveqwang.github.io/blog/tech/garnet-storage-notes/
-   Each tech post sets a `topic`: agents (AI 系统) | llm | distributed | classic (传统技术) | ai-eng (AI 开发).
+   Each tech post sets a `topic`: distributed | agents | llm | classic (传统开发) | ai-eng (AI 开发).
 3. Paste this at the top, then write the post below it in normal Markdown:
 
    ```markdown
@@ -163,10 +163,11 @@ If no project has `featured: true`, the home page shows the newest ones.
 
 ## Knowledge map (/tech/ → 知识体系)
 
-Each direction in `src/data/topics.ts` has a list of `nodes`: subjects at level 1 (基础), 2 (核心) or 3 (进阶).
-A node with `post: 'tech/<file-name>'` shows as written and links to the post once that file exists;
-a node with neither `post` nor `href` shows as 规划中. To write up a planned subject: add the post
-(format: note), then put its id in that node's `post`. Add new planned subjects freely.
+Directions, in order: 分布式 (distributed), Agent (agents), LLM (llm), 传统开发 (classic), AI 开发 (ai-eng).
+Each direction in `src/data/topics.ts` is a tree: `branches` (e.g. 复制与共识) → subjects (`L(...)`).
+A subject with `post: 'tech/<file-name>'` shows as written and links to the post once that file exists;
+one with neither `post` nor `href` shows as 规划中. To write up a planned subject: add the post
+(format: note), then put its id in that subject's `post`. Add branches and planned subjects freely.
 
 ## Add a learning map to a topic page
 
@@ -234,8 +235,13 @@ The "Principles" essay keeps its 家庭与人际关系 section as a heading only
 ## Site structure
 
 The header has three areas plus About: **Tech** (`/tech/`: knowledge map, projects, tech books; a new tech post should get a node in the map, or it won't be reachable from /tech/),
-**Investing** (`/invest/`: investing posts, investing books) and **Life** (`/life/`: essays, travel, life books).
+**Investing** (`/invest/`: investing posts, investing books) and **Life** (`/life/`: essays, travel, favourite films, life books).
 The older pages (`/blog/`, `/projects/`, `/library/`, `/travel/`) still exist so old links keep working.
+
+## Favourite films
+
+`src/data/films.ts`: only titles rated five stars in the owner's Notion film log, with the Douban id.
+Shown on /life/ as a poster wall with genre filters. Add or remove a line to change it.
 
 ## Travel photos
 
