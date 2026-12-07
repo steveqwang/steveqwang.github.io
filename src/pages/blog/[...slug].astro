@@ -10,16 +10,20 @@ export async function getStaticPaths() {
   return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+// Contents in the margin for longer posts (wide screens only).
+const toc = headings.filter((h) => h.depth === 2);
+const showToc = toc.length >= 3;
 const d = post.data;
 const cat = category(post);
 const lang = d.lang === 'zh' ? 'zh-CN' : 'en';
 const topic = topics.find((t) => t.id === d.topic);
 ---
 <Base title={d.title} description={d.description} type="article">
-  <article class="wrap read">
+  <div class:list={['wrap', 'post-wrap', { 'has-toc': showToc }]}>
+  <article class="read">
     <header class="post-head" lang={lang}>
-      <a class="back" href={`/blog/${cat}/`}><T t={categories[cat]} /></a>
+      <a class="back" href={{ tech: '/tech/', essays: '/life/', invest: '/invest/' }[cat]}><T t={categories[cat]} /></a>
       <h1>{d.title}</h1>
       {d.description && <p class="desc">{d.description}</p>}
       <div class="meta">
@@ -34,4 +38,28 @@ const topic = topics.find((t) => t.id === d.topic);
     <div class="prose" lang={lang}><Content /></div>
     <footer class="post-foot"><a class="more" href="/blog/"><T t={ui.blog.back} /></a></footer>
   </article>
+  {showToc && (
+    <nav class="toc" aria-label={ui.toc.en}>
+      <p><T t={ui.toc} /></p>
+      <ol lang={lang}>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+    </nav>
+  )}
+  </div>
 </Base>
+
+<script>
+  // Highlight the section being read in the margin contents.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  if (links.length) {
+    const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+    const heads = [...byId.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const mark = () => {
+      let current = heads[0];
+      for (const h of heads) if (h.getBoundingClientRect().top < 120) current = h;
+      links.forEach((a) => a.removeAttribute('aria-current'));
+      byId.get(current.id)?.setAttribute('aria-current', 'true');
+    };
+    addEventListener('scroll', mark, { passive: true });
+    mark();
+  }
+</script>

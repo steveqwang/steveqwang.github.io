@@ -11,7 +11,8 @@ src/
   i18n/ui.ts            ← interface text (nav, buttons, empty states), English + Chinese
   content/
     blog/tech/          ← technical posts, one .md file each
-    blog/essays/        ← essays / non-technical posts
+    blog/essays/        ← essays / non-technical posts (shown under Life)
+    blog/invest/        ← investing posts: book notes, methods, market observations
     projects/           ← one .md file per project
     topics/             ← one learning map per topic: llm.md, agents.md, distributed.md, ai-eng.md
     library/            ← one .md file per book / video / article on the bookshelf
@@ -71,7 +72,8 @@ It ends with `Complete!` if all is well. If a post has a bad field, the error na
 
 ## Add a blog post
 
-1. Pick the folder: `src/content/blog/tech/` for technical posts, `src/content/blog/essays/` for essays.
+1. Pick the folder: `src/content/blog/tech/` for technical posts, `src/content/blog/essays/` for essays,
+   `src/content/blog/invest/` for investing posts.
 2. Create a file there. **The file name becomes the URL**, so use lowercase English words and hyphens:
    `src/content/blog/tech/garnet-storage-notes.md` → https://steveqwang.github.io/blog/tech/garnet-storage-notes/
    Each tech post sets a `topic`; the home page shows how many posts each topic has.
@@ -216,7 +218,15 @@ summary: 一句话总结（可选）
 
 Only things meant to be public go in this repo: everything here is published.
 Notion pages about salary, offers, background checks, ventures, stock research or health stay out.
+The Investing area (/invest/) may hold book notes, methods and market-level observations,
+but never individual stock picks, holdings, positions or trade records.
 The "Principles" essay keeps its 家庭与人际关系 section as a heading only, with a note that it is private.
+
+## Site structure
+
+The header has three areas plus About: **Tech** (`/tech/`: projects, tech posts, learning maps, tech books),
+**Investing** (`/invest/`: investing posts, investing books) and **Life** (`/life/`: essays, travel, life books).
+The older pages (`/blog/`, `/projects/`, `/library/`, `/travel/`) still exist so old links keep working.
 
 ## Edit your profile / About / contact links
 

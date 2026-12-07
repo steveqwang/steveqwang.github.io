@@ -150,6 +150,7 @@ a.chip:hover { color: var(--fg); background: color-mix(in srgb, var(--acc) 12%, 
 .tab { font-size: 15px; font-weight: 500; padding: 6px 14px; border-radius: 8px; text-decoration: none; color: var(--mut); }
 .tab:hover { color: var(--fg); }
 .tab[aria-current='page'] { background: var(--bg2); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+.list { max-width: 760px; }
 .tag-cloud { margin-top: 56px; max-width: 760px; }
 .tag-cloud h2 { font-size: 16px; font-weight: 650; }
 
@@ -301,3 +302,35 @@ a.proj:hover { transform: translateY(-2px); }
 .foot-links a { text-decoration: none; }
 
 @media print { .site-header, .tools, .site-footer { display: none; } }
+
+/* ── Article: heading links and margin contents ── */
+.prose h2, .prose h3 { scroll-margin-top: 24px; }
+.prose .anchor { margin-left: .35em; font-weight: 400; color: var(--faint); text-decoration: none; opacity: 0; transition: opacity .15s; }
+.prose h2:hover .anchor, .prose h3:hover .anchor, .prose .anchor:focus-visible { opacity: 1; }
+.prose .anchor:hover { color: var(--acc); }
+@media (hover: none) { .prose .anchor { display: none; } }
+
+.post-wrap > .read { margin: 0 auto; }
+.post-wrap.has-toc { display: grid; grid-template-columns: minmax(0, var(--read)) 200px; justify-content: space-between; gap: 48px; }
+.post-wrap.has-toc > .read { margin: 0; }
+.toc { position: sticky; top: 32px; align-self: start; margin-top: 64px; font-size: 13.5px; line-height: 1.45; }
+.toc p { font-weight: 650; color: var(--fg); margin-bottom: 10px; }
+.toc ol { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--line); }
+.toc a { display: block; padding: 5px 0 5px 12px; margin-left: -1px; border-left: 2px solid transparent; color: var(--faint); text-decoration: none; }
+.toc a:hover { color: var(--fg); }
+.toc a[aria-current] { color: var(--fg); border-left-color: var(--acc); }
+@media (max-width: 1080px) {
+  .post-wrap.has-toc { display: block; }
+  .post-wrap.has-toc > .read { margin: 0 auto; }
+  .toc { display: none; }
+}
+
+/* ── Area pages (/tech/, /invest/, /life/) ── */
+.area .page-head h1 { display: flex; align-items: center; gap: 14px; }
+.area .page-head h1::before { content: ''; width: 14px; height: 14px; border-radius: 4px; background: var(--c); }
+.area-sec { margin-top: 56px; }
+.area-sec.narrow { max-width: 760px; }
+.area-sec > h2 { font-size: 18px; font-weight: 650; letter-spacing: -.01em; margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.area-sec > h2 .n { font-weight: 400; color: var(--faint); font-size: 15px; margin-left: 4px; }
+.area-note { color: var(--mut); }
+.area { padding-bottom: 72px; }

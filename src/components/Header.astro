@@ -3,13 +3,14 @@ import T from './T.astro';
 import { ui } from '../i18n/ui';
 import { site } from '../data/profile';
 const path = Astro.url.pathname;
+// Three areas plus About. Each area also owns the older list pages that sit inside it.
 const items = [
-  { href: '/blog/', t: ui.nav.blog },
-  { href: '/projects/', t: ui.nav.projects },
-  { href: '/library/', t: ui.nav.library },
-  { href: '/travel/', t: ui.nav.travel },
-  { href: '/about/', t: ui.nav.about },
+  { href: '/tech/', t: ui.nav.tech, also: ['/blog/tech/', '/projects/', '/topics/'] },
+  { href: '/invest/', t: ui.nav.invest, also: ['/blog/invest/'] },
+  { href: '/life/', t: ui.nav.life, also: ['/blog/essays/', '/travel/'] },
+  { href: '/about/', t: ui.nav.about, also: ['/contact/'] },
 ];
+const current = (i: (typeof items)[number]) => [i.href, ...i.also].some((p) => path.startsWith(p));
 ---
 <header class="site-header">
   <div class="wrap bar">
@@ -20,7 +21,7 @@ const items = [
     </a>
     <nav class="nav" aria-label="Main">
       {items.map((i) => (
-        <a href={i.href} class={i.extra ? 'nav-extra' : undefined} aria-current={path.startsWith(i.href) ? 'page' : undefined}><T t={i.t} /></a>
+        <a href={i.href} aria-current={current(i) ? 'page' : undefined}><T t={i.t} /></a>
       ))}
     </nav>
     <div class="tools">

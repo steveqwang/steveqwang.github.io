@@ -1,0 +1,162 @@
+---
+// A dated timeline: entries grouped by month on a rail, each with a dot in its
+// topic's colour. Optional topic filter row; the chosen topic is kept in the
+// URL (?topic=agents) so a filtered view can be shared.
+import T from './T.astro';
+import { T as T_, type Bi } from '../data/profile';
+import { topics } from '../data/topics';
+import { ui } from '../i18n/ui';
+import { newestFirst, type Entry } from '../utils/stream';
+
+interface Props { entries: Entry[]; filters?: boolean; showTags?: boolean; showKind?: boolean }
+const { entries: raw, filters = true, showTags = false, showKind = true } = Astro.props;
+const entries = [...raw].sort(newestFirst);
+
+const months = new Map<string, Entry[]>();
+for (const e of entries) {
+  const k = e.date.toISOString().slice(0, 7);
+  months.set(k, [...(months.get(k) ?? []), e]);
+}
+const monthLabel = (k: string) => {
+  const [y, m] = k.split('-').map(Number);
+  const en = new Date(Date.UTC(y, m - 1, 1)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return T_(en, `${y} 年 ${m} 月`);
+};
+const day = (d: Date) => String(d.getUTCDate()).padStart(2, '0');
+
+// A post and its translation count once.
+const counted = entries.filter((e) => !(e.twin && e.lang === 'en'));
+const counts: Record<string, number> = {};
+for (const e of counted) if (e.topic) counts[e.topic] = (counts[e.topic] ?? 0) + 1;
+const usedTopics = topics.filter((t) => counts[t.id]);
+const str = (x: string | Bi) => (typeof x === 'string' ? x : null);
+const langAttr = (e: Entry) => (e.bi ? undefined : e.lang === 'zh' ? 'zh-CN' : 'en');
+---
+<div class="stream">
+  {filters && usedTopics.length > 1 && (
+    <div class="filters" role="group" aria-label={ui.stream.filter.en}>
+      <button type="button" data-topic="" aria-pressed="true"><T t={ui.stream.all} /> <span class="n">{counted.length}</span></button>
+      {topics.map((t) => (
+        <button type="button" data-topic={t.id} aria-pressed="false" style={`--c:${t.color}`} disabled={!counts[t.id]}>
+          <i aria-hidden="true"></i><T t={t.name} /> <span class="n">{counts[t.id] ?? 0}</span>
+        </button>
+      ))}
+    </div>
+  )}
+
+  {[...months].map(([m, items]) => (
+    <div class="month">
+      <h3><T t={monthLabel(m)} /></h3>
+      <ol>
+        {items.map((e) => {
+          const color = topics.find((t) => t.id === e.topic)?.color;
+          const Tag = e.href ? 'a' : 'div';
+          return (
+            <li class:list={['entry', e.twin && e.lang]} data-topic={e.topic ?? ''} style={color ? `--c:${color}` : undefined}>
+              <time datetime={e.date.toISOString()}>{day(e.date)}</time>
+              <Tag class="body" href={e.href} target={e.external ? '_blank' : undefined} rel={e.external ? 'noopener' : undefined}>
+                <span class="kind">
+                  {showKind && <T t={e.kind} />}
+                  {e.wip && <span class="wip"><T t={ui.projects.wip} /></span>}
+                  {!e.twin && !e.bi && e.lang === 'zh' && <span class="en lang-tag"><T t={ui.stream.inZh} /></span>}
+                  {!e.twin && !e.bi && e.lang === 'en' && <span class="zh lang-tag"><T t={ui.stream.inEn} /></span>}
+                </span>
+                <span class="title" lang={langAttr(e)}>{str(e.title) ?? <T t={e.title as Bi} />}</span>
+                {e.desc && <span class="desc" lang={langAttr(e)}>{str(e.desc) ?? <T t={e.desc as Bi} />}</span>}
+                {showTags && e.tags && e.tags.length > 0 && <span class="tags">{e.tags.map((t) => <span>{t}</span>)}</span>}
+              </Tag>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  ))}
+  <p class="none" hidden><T t={ui.stream.empty} /></p>
+</div>
+
+<script>
+  // Topic filter. The choice lives in ?topic= so the view can be linked to.
+  document.querySelectorAll<HTMLElement>('.stream').forEach((root) => {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.filters button')];
+    if (!buttons.length) return;
+    const apply = (topic: string) => {
+      if (topic && !buttons.some((b) => b.dataset.topic === topic && !b.disabled)) topic = '';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.topic === topic)));
+      let any = false;
+      root.querySelectorAll<HTMLElement>('.month').forEach((m) => {
+        let shown = 0;
+        m.querySelectorAll<HTMLElement>('.entry').forEach((e) => {
+          const on = !topic || e.dataset.topic === topic;
+          e.hidden = !on;
+          if (on) shown++;
+        });
+        m.hidden = shown === 0;
+        if (shown) any = true;
+      });
+      root.querySelector<HTMLElement>('.none')!.hidden = any;
+      return topic;
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      const topic = apply(b.dataset.topic!);
+      const url = new URL(location.href);
+      if (topic) url.searchParams.set('topic', topic); else url.searchParams.delete('topic');
+      history.replaceState(null, '', url);
+    }));
+    const initial = new URLSearchParams(location.search).get('topic');
+    if (initial) apply(initial);
+  });
+</script>
+
+<style>
+  .stream { min-width: 0; }
+  /* `hidden` must win over the display values below, or the filter does nothing. */
+  .stream [hidden] { display: none !important; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 36px; }
+  .filters button {
+    display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px;
+    border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--mut);
+    font: 500 13.5px/1 var(--sans); cursor: pointer; transition: border-color .15s, color .15s;
+  }
+  .filters button i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .filters .n { color: var(--faint); font-variant-numeric: tabular-nums; }
+  .filters button:hover:not(:disabled) { color: var(--fg); border-color: var(--faint); }
+  .filters button[aria-pressed='true'] { color: var(--fg); border-color: var(--fg); }
+  .filters button:disabled { opacity: .45; cursor: default; }
+
+  .month + .month { margin-top: 40px; }
+  .month h3 { font-size: 14.5px; font-weight: 650; letter-spacing: 0; margin-bottom: 6px; padding-left: 56px; }
+  .month ol { list-style: none; padding: 0; margin: 0; }
+
+  .entry { display: grid; grid-template-columns: 40px 1fr; gap: 16px; position: relative; }
+  /* The rail: a hairline down the left, one topic-coloured node per entry. */
+  .entry::before { content: ''; position: absolute; left: 47px; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .entry::after {
+    content: ''; position: absolute; left: 44px; top: 25px; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--c, var(--faint)); box-shadow: 0 0 0 3px var(--bg);
+  }
+  .entry time { padding-top: 18px; text-align: right; font-size: 13.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .body { display: block; padding: 16px 0 18px 14px; text-decoration: none; }
+  a.body:hover .title { color: var(--acc); }
+  .kind { display: flex; gap: 8px; font-size: 13px; color: var(--faint); }
+  .lang-tag, .wip { padding: 0 6px; border-radius: 4px; background: var(--chip); color: var(--mut); }
+  .wip { color: var(--acc); }
+  .title { display: block; margin-top: 3px; font-size: 17.5px; font-weight: 600; line-height: 1.4; letter-spacing: -.01em; transition: color .15s; }
+  .desc {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    margin-top: 4px; font-size: 14.5px; line-height: 1.6; color: var(--mut); max-width: 36em;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 13px; color: var(--faint); }
+  .none { color: var(--mut); padding-left: 70px; }
+
+  @media (max-width: 520px) {
+    .entry { grid-template-columns: 26px 1fr; gap: 10px; }
+    .entry::before { left: 31px; }
+    .entry::after { left: 28px; }
+    .month h3 { padding-left: 36px; }
+    .body { padding-left: 12px; }
+    .title { font-size: 16.5px; }
+    .filters { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--pad)) 28px; padding: 0 var(--pad); scrollbar-width: none; }
+    .filters button { flex: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .filters button, .title { transition: none; } }
+</style>

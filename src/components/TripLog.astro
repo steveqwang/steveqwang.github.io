@@ -1,0 +1,82 @@
+---
+// Travel log: one entry per file in src/content/travel/, newest first, grouped by year.
+// Used by /travel/ and the Life page.
+import { render } from 'astro:content';
+import T from './T.astro';
+import EmptyState from './EmptyState.astro';
+import { ui } from '../i18n/ui';
+import { getTrips } from '../utils/content';
+
+const trips = await getTrips();
+const planned = trips.filter((t) => t.data.status === 'planned').reverse(); // soonest first
+const visited = trips.filter((t) => t.data.status === 'visited');
+const years = [...new Set(visited.map((t) => t.data.month.getUTCFullYear()))];
+const withBody = async (t: (typeof trips)[number]) => ({ t, Body: t.body?.trim() ? (await render(t)).Content : null });
+const plannedR = await Promise.all(planned.map(withBody));
+const byYear = await Promise.all(years.map(async (y) => ({ y, list: await Promise.all(visited.filter((t) => t.data.month.getUTCFullYear() === y).map(withBody)) })));
+const monthName = (d: Date) => ({
+  en: d.toLocaleString('en', { month: 'short', timeZone: 'UTC' }),
+  zh: `${d.getUTCMonth() + 1} 月`,
+});
+---
+<div class="triplog">
+{trips.length === 0 && <EmptyState t={ui.travel.empty} />}
+
+{plannedR.length > 0 && (
+  <section class="year planned">
+    <h2><T t={ui.travel.planned} /></h2>
+    <ol>{plannedR.map(({ t, Body }) => (
+      <li class="trip">
+        <time datetime={t.data.month.toISOString().slice(0, 7)}><T t={monthName(t.data.month)} /> <span class="y">{t.data.month.getUTCFullYear()}</span></time>
+        <div>
+          <h3>{t.data.title}</h3>
+          {t.data.places.length > 0 && <p class="places">{t.data.places.map((p) => <span>{p}</span>)}</p>}
+          {t.data.summary && <p class="sum">{t.data.summary}</p>}
+          {Body && <div class="prose small"><Body /></div>}
+        </div>
+      </li>
+    ))}</ol>
+  </section>
+)}
+
+{byYear.map(({ y, list }) => (
+  <section class="year">
+    <h2>{y}</h2>
+    <ol>{list.map(({ t, Body }) => (
+      <li class="trip">
+        <time datetime={t.data.month.toISOString().slice(0, 7)}><T t={monthName(t.data.month)} /></time>
+        <div>
+          <h3>{t.data.title}</h3>
+          {t.data.places.length > 0 && <p class="places">{t.data.places.map((p) => <span>{p}</span>)}</p>}
+          {t.data.summary && <p class="sum">{t.data.summary}</p>}
+          {Body && <div class="prose small"><Body /></div>}
+        </div>
+      </li>
+    ))}</ol>
+  </section>
+))}
+</div>
+
+<style>
+  .year { display: grid; grid-template-columns: 140px 1fr; gap: 24px; margin-top: 48px; max-width: 860px; }
+  .year:first-child { margin-top: 0; }
+  .year h2 { font-size: 30px; font-weight: 650; letter-spacing: -.03em; line-height: 1.1; color: var(--fg); }
+  .planned h2 { font-size: 22px; color: #0e6b67; }
+  :global([data-theme='dark']) .planned h2 { color: #6fc7c1; }
+  .year ol { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--line); }
+  .planned ol { border-left-style: dashed; border-left-color: #0e6b67; }
+  .trip { position: relative; display: grid; grid-template-columns: 92px 1fr; gap: 16px; padding: 4px 0 26px 22px; }
+  .trip::before { content: ''; position: absolute; left: -6px; top: 12px; width: 10px; height: 10px; border-radius: 50%; background: var(--acc); }
+  .planned .trip::before { background: var(--bg); border: 2px solid #0e6b67; left: -7px; }
+  .trip time { font-size: 15px; color: var(--faint); padding-top: 3px; font-variant-numeric: tabular-nums; }
+  .trip .y { color: var(--faint); }
+  .trip h3 { font-size: 20px; font-weight: 600; letter-spacing: -.015em; line-height: 1.35; }
+  .places { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .places span { padding: 1px 9px; border-radius: 99px; background: var(--chip); font-size: 14px; }
+  .sum { margin-top: 8px; color: var(--mut); font-size: 16px; }
+  .small { font-size: 15.5px; padding: 0; margin-top: 10px; color: var(--mut); }
+  @media (max-width: 640px) {
+    .year { grid-template-columns: 1fr; gap: 14px; }
+    .trip { grid-template-columns: 1fr; gap: 2px; }
+  }
+</style>

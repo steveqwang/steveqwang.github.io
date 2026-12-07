@@ -5,8 +5,8 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 const blog = defineCollection({
-  // src/content/blog/tech/*.md  and  src/content/blog/essays/*.md
-  loader: glob({ pattern: '{tech,essays}/**/*.{md,mdx}', base: './src/content/blog' }),
+  // src/content/blog/tech/*.md, essays/*.md and invest/*.md
+  loader: glob({ pattern: '{tech,essays,invest}/**/*.{md,mdx}', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),

@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import T from '../../components/T.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
+import Stream from '../../components/Stream.astro';
+import { fromProject } from '../../utils/stream';
 import EmptyState from '../../components/EmptyState.astro';
 import { ui } from '../../i18n/ui';
 import { getProjects } from '../../utils/content';
@@ -14,7 +15,7 @@ const projects = await getProjects();
       <p class="intro"><T t={ui.projects.intro} /></p>
     </header>
     {projects.length === 0 ? <EmptyState t={ui.empty.projects} /> : (
-      <div class="proj-grid">{projects.map((p) => <ProjectCard p={p} />)}</div>
+      <div class="list"><Stream entries={projects.map(fromProject)} showTags showKind={false} /></div>
     )}
   </div>
 </Base>

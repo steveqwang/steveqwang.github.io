@@ -3,6 +3,9 @@ import { T } from '../data/profile';
 
 export const ui = {
   nav: {
+    tech: T('Tech', '技术'),
+    invest: T('Investing', '投资'),
+    life: T('Life', '生活'),
     blog: T('Writing', '文章'),
     projects: T('Projects', '作品'),
     library: T('Library', '书架'),
@@ -25,12 +28,39 @@ export const ui = {
     kinds: {
       tech: T('Article', '文章'),
       essays: T('Essay', '随笔'),
+      invest: T('Investing', '投资'),
       project: T('Project', '作品'),
       map: T('Learning map', '学习地图'),
     },
     inZh: T('In Chinese', '中文'),
     inEn: T('In English', '英文'),
     empty: T('Nothing under this topic yet.', '这个主题下还没有内容。'),
+  },
+  toc: T('On this page', '本文目录'),
+  // The three areas of the site: /tech/, /invest/, /life/.
+  areas: {
+    tech: {
+      title: T('Tech', '技术'),
+      intro: T('Agent systems, distributed systems, and the projects I build to learn them.', 'Agent 系统、分布式系统，以及我为了学懂它们而做的项目。'),
+      projects: T('Projects', '项目'),
+      writing: T('Writing and learning maps', '文章与学习地图'),
+      shelf: T('Bookshelf', '技术书架'),
+    },
+    invest: {
+      title: T('Investing', '投资'),
+      intro: T('What I read about markets, the methods I use, and what I observe.', '关于市场：读过的书、用的方法、看到的现象。'),
+      writing: T('Writing', '文章'),
+      noWriting: T('No investing posts yet. My book notes are below.', '投资文章还在准备，下面先是读书笔记。'),
+      shelf: T('Book notes', '读书笔记'),
+    },
+    life: {
+      title: T('Life', '生活'),
+      intro: T('Essays, trips, and the books that shaped how I live.', '随笔、旅行，以及影响我怎么生活的书。'),
+      essays: T('Essays', '随笔'),
+      travel: T('Travel', '旅行'),
+      shelf: T('Bookshelf', '书架'),
+    },
+    recent: T('Recently updated', '最近更新'),
   },
   blog: {
     title: T('Writing', '文章'),
@@ -101,5 +131,6 @@ export const ui = {
 export const categories = {
   tech: ui.blog.tech,
   essays: ui.blog.essays,
+  invest: T('Investing', '投资'),
 } as const;
 export type Category = keyof typeof categories;

@@ -1,0 +1,65 @@
+---
+// One shelf of the Library (life / tech / investing / other), with typographic covers.
+// Used by /library/ and by the Tech, Investing and Life pages.
+import { render } from 'astro:content';
+import T from './T.astro';
+import { ui } from '../i18n/ui';
+import { getLibrary } from '../utils/content';
+
+export const shelfColors = { life: '#8b1e3f', tech: '#3d3bb8', investing: '#0e6b67', other: '#97500a' } as const;
+interface Props { id: keyof typeof shelfColors; heading?: boolean }
+const { id, heading = true } = Astro.props;
+const items = await Promise.all(
+  (await getLibrary()).filter((i) => i.data.shelf === id)
+    .map(async (i) => ({ i, Body: i.body?.trim() ? (await render(i)).Content : null })),
+);
+---
+{items.length > 0 && (
+  <section class:list={['shelf', { bare: !heading }]} style={`--c:${shelfColors[id]}`}>
+    {heading && <h2><T t={ui.library.shelves[id]} /> <span class="n">{items.length}</span></h2>}
+    <ul>
+      {items.map(({ i, Body }) => (
+        <li class="book">
+          <div class="cover" aria-hidden="true"><span>{i.data.title}</span></div>
+          <div class="info">
+            <h3>{i.data.link ? <a href={i.data.link} target="_blank" rel="noopener">{i.data.title}</a> : i.data.title}</h3>
+            <p class="by">
+              {i.data.author && <span>{i.data.author}</span>}
+              <span class="kind"><T t={ui.library.kinds[i.data.kind]} /></span>
+            </p>
+            {i.data.insight && <p class="insight">{i.data.insight}</p>}
+            {Body && <div class="prose small"><Body /></div>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .shelf + .shelf { margin-top: 56px; }
+  .shelf h2 { font-size: 22px; font-weight: 650; letter-spacing: -.015em; padding-bottom: 14px; border-bottom: 3px solid var(--c); }
+  .shelf .n { color: var(--faint); font-weight: 400; font-size: 16px; margin-left: 6px; }
+  .shelf ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+  .book { display: grid; grid-template-columns: 64px 1fr; gap: 18px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  /* A typographic "cover": the title set small on the shelf colour. */
+  .cover {
+    aspect-ratio: 2 / 3; border-radius: 3px 6px 6px 3px; padding: 7px 6px;
+    background: var(--c); color: #fff; overflow: hidden;
+    box-shadow: inset 4px 0 0 rgb(0 0 0 / .18);
+    font-size: 9.5px; line-height: 1.25; font-weight: 650; letter-spacing: -.01em;
+  }
+  .cover span { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; padding-left: 3px; }
+  :global([data-theme='dark']) .cover { background: color-mix(in srgb, var(--c) 78%, #000); }
+  .info h3 { font-size: 18px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; }
+  .info h3 a { text-decoration: none; }
+  .info h3 a:hover { color: var(--c); text-decoration: underline; text-decoration-thickness: 1.5px; }
+  :global([data-theme='dark']) .info h3 a:hover { color: var(--acc); }
+  .by { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 14px; color: var(--faint); }
+  .insight { margin-top: 10px; font-size: 15.5px; line-height: 1.65; color: var(--mut); }
+  .small { font-size: 15.5px; padding: 0; margin-top: 10px; color: var(--mut); }
+  @media (max-width: 760px) {
+    .shelf ul { grid-template-columns: 1fr; }
+    .book { grid-template-columns: 52px 1fr; gap: 14px; }
+  }
+</style>

@@ -1,0 +1,28 @@
+---
+// Investing: writing on markets and methods, then book notes.
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import Stream from '../components/Stream.astro';
+import Shelf from '../components/Shelf.astro';
+import { ui } from '../i18n/ui';
+import { getPosts } from '../utils/content';
+import { fromPost } from '../utils/stream';
+const a = ui.areas.invest;
+const posts = await getPosts('invest');
+---
+<Base title="Investing" description={a.intro.en}>
+  <div class="wrap area" style="--c:#0e6b67">
+    <header class="page-head">
+      <h1><T t={a.title} /></h1>
+      <p class="intro"><T t={a.intro} /></p>
+    </header>
+    <section class="area-sec narrow" id="writing">
+      <h2><T t={a.writing} /></h2>
+      {posts.length ? <Stream entries={posts.map(fromPost)} filters={false} /> : <p class="area-note"><T t={a.noWriting} /></p>}
+    </section>
+    <section class="area-sec" id="books">
+      <h2><T t={a.shelf} /></h2>
+      <Shelf id="investing" heading={false} />
+    </section>
+  </div>
+</Base>

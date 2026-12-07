@@ -1,228 +1,159 @@
 ---
-// Home: who I am on the left (sticky on wide screens), and on the right one
-// stream of everything on the site, newest first — posts, projects and
-// learning-map updates — grouped by month and filterable by topic.
-import { getCollection } from 'astro:content';
+// Home: who I am and what I'm doing now, then one door into each area of the
+// site (Tech, Investing, Life) showing real, current content, then the five
+// most recent updates.
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
+import Glyph from '../components/Glyph.astro';
+import Stream from '../components/Stream.astro';
 import { site, links, home, now, personLd, T as T_, type Bi } from '../data/profile';
-import { topics } from '../data/topics';
 import { ui } from '../i18n/ui';
-import { getPosts, getProjects, postUrl, category, projectHref, projectHasPage } from '../utils/content';
-
-type Entry = {
-  key: string; date: Date; kind: Bi; title: string | Bi; desc?: string | Bi;
-  href?: string; external?: boolean; topic?: string; lang?: 'zh' | 'en'; twin?: boolean; bi?: boolean;
-};
+import { getPosts, getProjects, getLibrary, getTrips } from '../utils/content';
+import { fromPost, fromProject, mapEntries, newestFirst } from '../utils/stream';
 
 const posts = await getPosts();
 const projects = await getProjects();
-const maps = await getCollection('topicMaps');
+const maps = await mapEntries();
+const books = await getLibrary();
+const trips = (await getTrips()).filter((t) => t.data.status === 'visited');
 
-const entries: Entry[] = [
-  ...posts.map((p) => ({
-    key: `p-${p.id}`, date: p.data.date, kind: ui.stream.kinds[category(p)],
-    title: p.data.title, desc: p.data.description, href: postUrl(p),
-    topic: p.data.topic, lang: p.data.lang, twin: Boolean(p.data.translation),
-  })),
-  ...projects.map((p) => ({
-    key: `j-${p.id}`, date: p.data.date, kind: ui.stream.kinds.project,
-    title: p.data.titleEn ? T_(p.data.titleEn, p.data.title) : p.data.title,
-    desc: p.data.descriptionEn ? T_(p.data.descriptionEn, p.data.description) : p.data.description,
-    bi: Boolean(p.data.descriptionEn),
-    href: p.data.status === 'wip' ? undefined : projectHref(p), external: !projectHasPage(p),
-    topic: p.data.topic, lang: p.data.lang,
-  })),
-  ...maps.filter((m) => m.data.updated).map((m) => {
-    const t = topics.find((x) => x.id === m.id)!;
-    return {
-      key: `m-${m.id}`, date: m.data.updated!, kind: ui.stream.kinds.map,
-      title: t.name, desc: m.data.coreEn ? T_(m.data.coreEn, m.data.core) : m.data.core, bi: Boolean(m.data.coreEn), href: `/topics/${m.id}/`, topic: m.id, lang: m.data.lang,
-    };
-  }),
-].sort((a, b) => b.date.valueOf() - a.date.valueOf() || a.key.localeCompare(b.key));
+const techPosts = posts.filter((p) => p.id.startsWith('tech/') && !(p.data.translation && p.data.lang === 'en'));
+const investPosts = posts.filter((p) => p.id.startsWith('invest/'));
+const essays = posts.filter((p) => p.id.startsWith('essays/'));
+const investBooks = books.filter((b) => b.data.shelf === 'investing');
+const places = [...new Set(trips.flatMap((t) => t.data.places))];
 
-// Group by month: "2026-12" → entries.
-const months = new Map<string, Entry[]>();
-for (const e of entries) {
-  const k = e.date.toISOString().slice(0, 7);
-  months.set(k, [...(months.get(k) ?? []), e]);
-}
-const monthLabel = (k: string) => {
-  const [y, m] = k.split('-').map(Number);
-  const en = new Date(Date.UTC(y, m - 1, 1)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  return T_(en, `${y} 年 ${m} 月`);
-};
-const day = (d: Date) => String(d.getUTCDate()).padStart(2, '0');
+const n = (count: number, en: string, enPlural: string, zh: string) =>
+  T_(`${count} ${count === 1 ? en : enPlural}`, `${count} ${zh}`);
+const strip = (s: string) => s.replace(/^《(.+?)》.*$/, '《$1》');   // book title without its subtitle
 
-// Count each entry once per topic (a post and its translation count as one).
-const counts: Record<string, number> = {};
-for (const e of entries) if (e.topic && !(e.twin && e.lang === 'en')) counts[e.topic] = (counts[e.topic] ?? 0) + 1;
-const total = entries.filter((e) => !(e.twin && e.lang === 'en')).length;
+type Door = { href: string; color: string; glyph: string; title: Bi; intro: Bi; items: (string | Bi)[]; stats: Bi[] };
+const doors: Door[] = [
+  {
+    href: '/tech/', color: '#3d3bb8', glyph: 'tokens', title: ui.areas.tech.title, intro: ui.areas.tech.intro,
+    items: projects.slice(0, 3).map((p) => (p.data.titleEn ? T_(p.data.titleEn, p.data.title) : p.data.title)),
+    stats: [n(projects.length, 'project', 'projects', '个项目'), n(techPosts.length, 'post', 'posts', '篇文章'), n(maps.length, 'learning map', 'learning maps', '张学习地图')],
+  },
+  {
+    href: '/invest/', color: '#0e6b67', glyph: 'bars', title: ui.areas.invest.title, intro: ui.areas.invest.intro,
+    items: investBooks.slice(0, 3).map((b) => strip(b.data.title)),
+    stats: [n(investBooks.length, 'book note', 'book notes', '本读书笔记'), ...(investPosts.length ? [n(investPosts.length, 'post', 'posts', '篇文章')] : [])],
+  },
+  {
+    href: '/life/', color: '#97500a', glyph: 'route', title: ui.areas.life.title, intro: ui.areas.life.intro,
+    items: trips.slice(0, 3).map((t) => t.data.title),
+    stats: [n(places.length, 'place visited', 'places visited', '个去过的地方'), n(essays.length, 'essay', 'essays', '篇随笔')],
+  },
+];
+
+const recent = [...posts.map(fromPost), ...projects.map(fromProject), ...maps]
+  .sort(newestFirst)
+  .filter((e) => !(e.twin && e.lang === 'en'))
+  .slice(0, 5);
+// Keep a post's translation next to it so the language switch still finds it.
+const twins = posts.filter((p) => p.data.translation && p.data.lang === 'en' && recent.some((e) => e.key === `p-${p.data.translation}`)).map(fromPost);
 
 const contactLinks = [...links, { id: 'resume', label: 'Resume', handle: '', href: site.resume }];
 const str = (x: string | Bi) => (typeof x === 'string' ? x : null);
 ---
 <Base type="profile" jsonLd={personLd}>
   <div class="wrap home">
-    <aside class="me">
-      <h1><T t={home.intro} html /></h1>
-      <dl class="facts">
-        {home.facts.map((f) => (
-          <div><dt><T t={f.k} /></dt><dd>{f.v.join(', ')}</dd></div>
-        ))}
-      </dl>
-      <ul class="elsewhere">
-        {contactLinks.map((l) => {
-          const ext = l.href.startsWith('http') || l.id === 'resume';
-          return <li><a href={l.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined}>{l.id === 'resume' ? <T t={ui.nav.resume} /> : l.label}</a></li>;
-        })}
-      </ul>
-      <section class="now" aria-labelledby="now-h">
+    <section class="top">
+      <div class="intro">
+        <h1><T t={home.intro} html /></h1>
+        <dl class="facts">
+          {home.facts.map((f) => (
+            <div><dt><T t={f.k} /></dt><dd>{f.v.map((v) => <span class="pill">{v}</span>)}</dd></div>
+          ))}
+        </dl>
+        <ul class="elsewhere">
+          {contactLinks.map((l) => {
+            const ext = l.href.startsWith('http') || l.id === 'resume';
+            return <li><a href={l.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined}>{l.id === 'resume' ? <T t={ui.nav.resume} /> : l.label}</a></li>;
+          })}
+        </ul>
+      </div>
+      <aside class="now" aria-labelledby="now-h">
         <h2 id="now-h"><T t={now.label} /> <time datetime={now.updated}><T t={now.updatedText} /></time></h2>
         <ul>{now.items.map((i) => <li><T t={i} /></li>)}</ul>
-      </section>
-    </aside>
+      </aside>
+    </section>
 
-    <section class="stream" aria-labelledby="stream-h">
-      <h2 id="stream-h" class="sr"><T t={ui.stream.title} /></h2>
-      <div class="filters" role="group" aria-label={ui.stream.filter.en}>
-        <button type="button" data-topic="" aria-pressed="true"><T t={ui.stream.all} /> <span class="n">{total}</span></button>
-        {topics.map((t) => (
-          <button type="button" data-topic={t.id} aria-pressed="false" style={`--c:${t.color}`} disabled={!counts[t.id]}>
-            <i aria-hidden="true"></i><T t={t.name} /> <span class="n">{counts[t.id] ?? 0}</span>
-          </button>
-        ))}
-      </div>
-
-      {[...months].map(([m, items]) => (
-        <div class="month">
-          <h3><T t={monthLabel(m)} /></h3>
-          <ol>
-            {items.map((e) => {
-              const color = topics.find((t) => t.id === e.topic)?.color;
-              const langCls = e.twin ? e.lang : undefined;          // twin: show only the matching language
-              const Tag = e.href ? 'a' : 'div';
-              return (
-                <li class:list={['entry', langCls]} data-topic={e.topic ?? ''} style={color ? `--c:${color}` : undefined}>
-                  <time datetime={e.date.toISOString()}>{day(e.date)}</time>
-                  <Tag class="body" href={e.href} target={e.external ? '_blank' : undefined} rel={e.external ? 'noopener' : undefined}>
-                    <span class="kind">
-                      <T t={e.kind} />
-                      {!e.twin && !e.bi && e.lang === 'zh' && <span class="en lang-tag"><T t={ui.stream.inZh} /></span>}
-                      {!e.twin && !e.bi && e.lang === 'en' && <span class="zh lang-tag"><T t={ui.stream.inEn} /></span>}
-                    </span>
-                    <span class="title" lang={e.bi ? undefined : e.lang === 'zh' ? 'zh-CN' : 'en'}>{str(e.title) ?? <T t={e.title as Bi} />}</span>
-                    {e.desc && <span class="desc" lang={e.bi ? undefined : e.lang === 'zh' ? 'zh-CN' : 'en'}>{str(e.desc) ?? <T t={e.desc as Bi} />}</span>}
-                  </Tag>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+    <nav class="doors" aria-label="Areas">
+      {doors.map((d) => (
+        <a class="door" href={d.href} style={`--c:${d.color}`}>
+          <Glyph kind={d.glyph} class="glyph" />
+          <h2><T t={d.title} /></h2>
+          <p class="d-intro"><T t={d.intro} /></p>
+          {d.items.length > 0 && <ul>{d.items.map((i) => <li>{str(i) ?? <T t={i as Bi} />}</li>)}</ul>}
+          <p class="stats">{d.stats.map((s) => <span><T t={s} /></span>)}</p>
+        </a>
       ))}
-      <p class="none" hidden><T t={ui.stream.empty} /></p>
+    </nav>
+
+    <section class="recent" aria-labelledby="recent-h">
+      <h2 id="recent-h"><T t={ui.areas.recent} /></h2>
+      <Stream entries={[...recent, ...twins]} filters={false} />
     </section>
   </div>
 </Base>
 
-<script>
-  // Topic filter: hide entries of other topics, and months left empty.
-  const root = document.querySelector('.stream')!;
-  const buttons = [...root.querySelectorAll<HTMLButtonElement>('.filters button')];
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    const topic = b.dataset.topic!;
-    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    let any = false;
-    root.querySelectorAll<HTMLElement>('.month').forEach((m) => {
-      let shown = 0;
-      m.querySelectorAll<HTMLElement>('.entry').forEach((e) => {
-        const on = !topic || e.dataset.topic === topic;
-        e.hidden = !on; if (on) shown++;
-      });
-      m.hidden = shown === 0; if (shown) any = true;
-    });
-    root.querySelector<HTMLElement>('.none')!.hidden = any;
-  }));
-</script>
-
 <style>
-  .home {
-    display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 72px;
-    align-items: start; padding-top: 56px; padding-bottom: 88px;
-  }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .home { padding-top: 64px; padding-bottom: 88px; }
 
-  /* ── Left: who I am. Stays in view while the stream scrolls. ── */
-  .me { position: sticky; top: 32px; }
-  .me h1 { font-size: 21px; line-height: 1.5; font-weight: 400; letter-spacing: -.01em; text-wrap: pretty; }
-  .me h1 :global(b) { font-weight: 650; }
-  .facts { margin: 22px 0 0; display: grid; gap: 4px; font-size: 14.5px; line-height: 1.5; }
-  .facts div { display: grid; grid-template-columns: 84px 1fr; gap: 10px; }
+  /* Who I am, and what I'm doing now, side by side. */
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 64px; align-items: start; }
+  .intro h1 { font-size: clamp(22px, 2.9vw, 27px); line-height: 1.42; font-weight: 400; letter-spacing: -.012em; max-width: 30em; text-wrap: balance; }
+  .intro h1 :global(b) { font-weight: 650; }
+  .facts { margin: 24px 0 0; display: grid; gap: 8px; font-size: 15px; }
+  .facts div { display: grid; grid-template-columns: 88px 1fr; align-items: baseline; gap: 12px; }
   .facts dt { color: var(--faint); }
-  .facts dd { margin: 0; }
-  .elsewhere { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; padding: 0; margin: 20px 0 0; font-size: 14.5px; }
-  .elsewhere a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+  .facts dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { padding: 1px 8px; border-radius: 6px; background: var(--chip); font-size: 14px; }
+  .elsewhere { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; padding: 0; margin: 24px 0 0; font-size: 15.5px; }
+  .elsewhere a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
   .elsewhere a:hover { color: var(--fg); text-decoration-color: var(--acc); }
 
-  .now { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); }
-  .now h2 { font-size: 14.5px; font-weight: 650; letter-spacing: 0; }
-  .now time { font-weight: 400; color: var(--faint); margin-left: 8px; }
-  .now ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; font-size: 14.5px; line-height: 1.55; color: var(--mut); }
+  .now { padding: 20px 22px; border-radius: 14px; background: var(--chip); margin-top: 6px; }
+  .now h2 { font-size: 15px; font-weight: 650; letter-spacing: 0; }
+  .now time { font-weight: 400; color: var(--faint); font-size: 13.5px; margin-left: 6px; }
+  .now ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 9px; font-size: 14.5px; line-height: 1.55; color: var(--mut); }
   .now li { position: relative; padding-left: 16px; }
   .now li::before { content: ''; position: absolute; left: 0; top: .72em; width: 7px; height: 1.5px; background: var(--acc); }
 
-  /* ── Right: the stream. The one loud thing is the topic colour on the rail. ── */
-  .stream, .me { min-width: 0; }
-  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 36px; }
-  .filters button {
-    display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 11px;
-    border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--mut);
-    font: 500 13.5px/1 var(--sans); cursor: pointer; transition: border-color .15s, background-color .15s, color .15s;
+  /* Three doors, one per area: the loud part of the page, with real content inside. */
+  .doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 64px; }
+  .door {
+    position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column;
+    min-height: 300px; padding: 24px 24px 22px; border-radius: 18px;
+    background: var(--c); color: #fff; text-decoration: none; transition: transform .2s;
   }
-  .filters button i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
-  .filters .n { color: var(--faint); font-variant-numeric: tabular-nums; }
-  .filters button:hover:not(:disabled) { color: var(--fg); border-color: var(--faint); }
-  .filters button[aria-pressed='true'] { color: var(--fg); border-color: var(--fg); }
-  .filters button:disabled { opacity: .45; cursor: default; }
+  :global([data-theme='dark']) .door { background: color-mix(in srgb, var(--c) 80%, #000); }
+  .door:hover { color: #fff; transform: translateY(-3px); }
+  .door:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  .door :global(.glyph) {
+    position: absolute; top: 20px; right: 20px; width: 64px; height: 64px; z-index: -1;
+    fill: rgb(255 255 255 / .9); stroke: rgb(255 255 255 / .9); opacity: .45; transition: transform .5s cubic-bezier(.2,.7,.2,1);
+  }
+  .door:hover :global(.glyph) { transform: rotate(-6deg) scale(1.06); }
+  .door h2 { font-size: 30px; font-weight: 650; letter-spacing: -.025em; line-height: 1.1; }
+  .d-intro { padding-right: 68px; margin-top: 10px; font-size: 14.5px; line-height: 1.55; color: rgb(255 255 255 / .82); max-width: 22em; }
+  .door ul { list-style: none; padding: 14px 0 0; margin: 18px 0 0; border-top: 1px solid rgb(255 255 255 / .22); display: grid; gap: 6px; font-size: 15px; font-weight: 550; }
+  .door li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stats { margin-top: auto; padding-top: 18px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13.5px; color: rgb(255 255 255 / .78); }
 
-  .month + .month { margin-top: 40px; }
-  .month h3 { font-size: 14.5px; font-weight: 650; color: var(--fg); margin-bottom: 6px; padding-left: 56px; }
-  .month ol { list-style: none; padding: 0; margin: 0; }
-
-  .entry { display: grid; grid-template-columns: 40px 1fr; gap: 16px; position: relative; }
-  /* The rail: a hairline down the left, a topic-coloured node per entry. */
-  .entry::before { content: ''; position: absolute; left: 47px; top: 0; bottom: 0; width: 1px; background: var(--line); }
-  .entry::after {
-    content: ''; position: absolute; left: 44px; top: 25px; width: 7px; height: 7px; border-radius: 50%;
-    background: var(--c, var(--faint)); box-shadow: 0 0 0 3px var(--bg);
-  }
-  .entry time { padding-top: 18px; text-align: right; font-size: 13.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
-  .body { display: block; padding: 16px 0 18px 14px; text-decoration: none; border-radius: 10px; }
-  a.body:hover .title { color: var(--acc); }
-  .kind { display: flex; gap: 8px; font-size: 13px; color: var(--faint); }
-  .lang-tag { color: var(--mut); padding: 0 6px; border-radius: 4px; background: var(--chip); }
-  .title { display: block; margin-top: 3px; font-size: 17.5px; font-weight: 600; line-height: 1.4; letter-spacing: -.01em; transition: color .15s; }
-  .desc {
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    margin-top: 4px; font-size: 14.5px; line-height: 1.6; color: var(--mut); max-width: 36em;
-  }
-  .none { color: var(--mut); padding-left: 70px; }
+  .recent { margin-top: 72px; max-width: 760px; }
+  .recent > h2 { font-size: 18px; font-weight: 650; letter-spacing: -.01em; margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 
   @media (max-width: 900px) {
-    .home { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-top: 36px; }
-    .me { position: static; }
-    .me h1 { font-size: 20px; }
+    .top { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .doors { grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+    .door { min-height: 0; }
   }
-  @media (max-width: 520px) {
-    .entry { grid-template-columns: 26px 1fr; gap: 10px; }
-    .entry::before { left: 31px; }
-    .entry::after { left: 28px; }
-    .month h3 { padding-left: 36px; }
-    .body { padding-left: 12px; }
-    .title { font-size: 16.5px; }
-    .filters { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--pad)) 28px; padding: 0 var(--pad); scrollbar-width: none; }
-    .filters button { flex: none; }
+  @media (max-width: 640px) {
+    .home { padding-top: 36px; }
+    .facts div { grid-template-columns: 72px 1fr; gap: 8px; }
+    .door h2 { font-size: 26px; }
   }
-  @media (prefers-reduced-motion: reduce) { .filters button, .title { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .door, .door :global(.glyph) { transition: none; } }
 </style>
