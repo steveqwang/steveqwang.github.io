@@ -30,14 +30,25 @@ export const links = [
 export const about = {
   label: T('About', '关于我'),
   heading: T('Hi, I’m Steve.', '你好，我是王宇。'),
-  // These paragraphs may contain <strong> tags.
-  paragraphs: [
-    T('I’m a software engineer working on AI agent systems and the backend platforms they run on. I’m about to join <strong>Microsoft</strong> on M365 Storage Fabric, which takes me from the agent layer down to storage.',
-      '我是软件工程师，做 AI Agent 系统和支撑它们的后端平台。即将加入<strong>微软</strong> M365 Storage Fabric，从 Agent 这一层往下走到存储。'),
-    T('Before that I helped build an internal agent platform and its MCP tool layer at <strong>Cobo</strong>, co-founded a startup and shipped its app end to end, and worked on high-traffic backend services for the Selling Partner API at <strong>Amazon</strong>. I studied ECE at <strong>Carnegie Mellon</strong>.',
-      '此前在 <strong>Cobo</strong> 参与从零搭建内部 Agent 平台和它的 MCP 工具层；联合创办过一家公司，把一个应用从零做到上线；在<strong>亚马逊</strong> Selling Partner API 做高流量后端服务。硕士毕业于<strong>卡内基梅隆大学</strong>电子与计算机工程专业。'),
-    T('This site is where I keep learning maps and notes on LLMs, agent systems, distributed systems and AI engineering, plus essays, a bookshelf and a travel log.',
-      '这个网站放我在大模型、Agent 系统、分布式系统和 AI 工程上的学习地图和笔记，也放随笔、书架和旅行记录。'),
+  lede: T('I build AI agent systems by day, review the A-share market after the close, and travel whenever there’s a holiday.',
+    '白天做 AI Agent 系统，收盘后写 A 股复盘，一有假期就出门。'),
+  // Three sides of me, one per area of the site (colours from data/areas.ts).
+  facets: [
+    { area: 'tech', k: T('Engineering', '技术'), href: '/tech/',
+      t: T('Agent platforms and the backends under them. About to join <strong>Microsoft</strong> M365 Storage Fabric, going from the agent layer down to storage.',
+        'Agent 平台和它们底下的后端。即将加入<strong>微软</strong> M365 Storage Fabric，从 Agent 这一层往下走到存储。') },
+    { area: 'invest', k: T('Investing', '投资'), href: '/invest/',
+      t: T('Mostly A-shares, finding ideas through industry cycles. Core, tactical and watch positions are kept apart, and I write a review after every close.',
+        '主要做 A 股，从产业周期里找机会。核心仓、战术仓、观察仓分开管，每天收盘后写复盘。') },
+    { area: 'life', k: T('Life', '生活'), href: '/life/',
+      t: T('Tokyo twice, Seoul, Istanbul, Cappadocia, five countries in Western Europe. Next: the UK, the US and Switzerland. Also: cooking and football.',
+        '去过两次东京、首尔、伊斯坦布尔、卡帕多奇亚、西欧五国；下一站英国、美国、瑞士。平时下厨、踢球。') },
+  ],
+  facts: [
+    { k: T('Based in', '坐标'), v: T('Beijing', '北京') },
+    { k: T('Studied', '学校'), v: T('Carnegie Mellon, Ohio State', '卡内基梅隆、俄亥俄州立') },
+    { k: T('Before', '之前'), v: T('Cobo, a startup I co-founded, Amazon', 'Cobo、联合创业、亚马逊') },
+    { k: T('Notes live in', '笔记在'), v: T('a Notion space called “Compound”', 'Notion 里一个叫「复利」的空间') },
   ],
 };
 

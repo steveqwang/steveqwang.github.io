@@ -76,6 +76,7 @@ const library = defineCollection({
     author: z.string().optional(),
     kind: z.enum(['book', 'video', 'podcast', 'article', 'essay']).default('book'),
     shelf: z.enum(['life', 'tech', 'investing', 'other']),
+    cover: z.string().optional(),   // short word(s) for the cover when the title is long
     insight: z.string().optional(),     // 核心启发, one or two sentences
     link: z.string().url().optional(),  // 原文链接
     date: z.coerce.date().optional(),   // when you added / read it

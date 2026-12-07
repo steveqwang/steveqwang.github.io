@@ -190,6 +190,7 @@ title: 反脆弱
 author: Nassim Nicholas Taleb
 kind: book          # book | video | podcast | article | essay
 shelf: life         # life | tech | investing | other
+cover: 短词          # optional: what the cover shows when the title is long (a video or article)
 insight: 一两句话：它给我的核心启发
 link: https://...   # optional
 date: 2026-12-07    # optional, newest first

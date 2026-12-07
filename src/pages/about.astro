@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
+import { areaColor } from '../data/areas';
 import { about, experience, skills, education, life, personLd, site, T as T_ } from '../data/profile';
 const more = T_('Details', '详情');
 ---
@@ -10,7 +11,15 @@ const more = T_('Details', '详情');
       <div class="ab-label"><p><T t={about.label} /></p></div>
       <div>
         <h1 class="sec-title about-title"><T t={about.heading} /></h1>
-        <div class="prose-lg">{about.paragraphs.map((p) => <p><T t={p} html /></p>)}</div>
+        <p class="lede"><T t={about.lede} /></p>
+        <ul class="facets">
+          {about.facets.map((f) => (
+            <li style={`--c:${areaColor[f.area as keyof typeof areaColor]}`}>
+              <a href={f.href}><span class="fk"><T t={f.k} /></span><span class="ft"><T t={f.t} html /></span></a>
+            </li>
+          ))}
+        </ul>
+        <dl class="facts">{about.facts.map((f) => <div><dt><T t={f.k} /></dt><dd><T t={f.v} /></dd></div>)}</dl>
         <p class="ab-links"><a href={site.resume} target="_blank" rel="noopener"><T t={T_('Resume (PDF)', '简历 PDF')} /></a> <a href="/contact/"><T t={T_('Contact', '联系方式')} /></a></p>
       </div>
     </section>
@@ -79,7 +88,20 @@ const more = T_('Details', '详情');
 </Base>
 
 <style>
-  .about-title { margin-bottom: 22px; }
+  .about-title { margin-bottom: 18px; }
+  .lede { font-size: clamp(19px, 2.2vw, 23px); line-height: 1.55; letter-spacing: -.015em; color: var(--fg); max-width: 34em; }
+  .facets { list-style: none; padding: 0; margin: 30px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .facets a { display: block; height: 100%; padding: 18px 18px 20px; border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 10px; text-decoration: none; transition: border-color .15s; }
+  .facets a:hover { border-color: var(--c); }
+  .fk { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 16px; color: var(--c); }
+  :global([data-theme='dark']) .fk { color: color-mix(in srgb, var(--c) 55%, #fff); }
+  .ft { display: block; margin-top: 8px; font-size: 14.5px; line-height: 1.7; color: var(--mut); }
+  .ft :global(strong) { color: var(--fg); font-weight: 600; }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px 36px; margin: 26px 0 0; font-size: 14.5px; }
+  .facts dt { color: var(--faint); font-size: 13px; }
+  .facts dd { margin: 2px 0 0; color: var(--fg); }
+  @media (max-width: 760px) { .facets { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .facets a { transition: none; } }
   .prose-lg p { color: var(--fg); }
   .prose-lg :global(strong) { font-weight: 650; }
   .ab-links { display: flex; gap: 22px; margin-top: 24px; font-size: 16px; }
