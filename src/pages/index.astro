@@ -39,9 +39,17 @@ const contactLinks = [...links, { id: 'resume', label: 'Resume', handle: '', hre
 
     <section class="topics" aria-labelledby="topics-h">
       <header class="sh"><h2 id="topics-h"><T t={T_('What I write about', '写什么')} /></h2></header>
-      <ol>
+      <ol class="tiles">
         {topics.map((t) => (
-          <li>
+          <li style={`--c:${t.color}`}>
+            <svg class="glyph" viewBox="0 0 120 120" aria-hidden="true">
+              {t.glyph === 'tokens' && Array.from({ length: 25 }, (_, i) => (
+                <rect x={8 + (i % 5) * 22} y={8 + Math.floor(i / 5) * 22} width="16" height="16" rx="3" opacity={[0.9, 0.35, 0.6, 0.2, 0.75][(i * 7) % 5]} />
+              ))}
+              {t.glyph === 'loop' && <g fill="none" stroke-width="7" stroke-linecap="round"><path d="M30 60a30 30 0 0 1 52-20" /><path d="M90 60a30 30 0 0 1-52 20" /><path d="M76 24l8 16-17 3" /><path d="M44 96l-8-16 17-3" /></g>}
+              {t.glyph === 'ring' && <g><circle cx="60" cy="60" r="38" fill="none" stroke-width="3" opacity=".55" />{[0, 72, 144, 216, 288].map((a) => <circle cx={60 + 38 * Math.cos((a - 90) * Math.PI / 180)} cy={60 + 38 * Math.sin((a - 90) * Math.PI / 180)} r="9" />)}</g>}
+              {t.glyph === 'brackets' && <g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M42 30L18 60l24 30" /><path d="M78 30l24 30-24 30" /><path d="M66 24L54 96" opacity=".55" /></g>}
+            </svg>
             <h3><T t={t.name} /></h3>
             <p><T t={t.scope} />{counts[t.id] > 0 && <span class="count"> <T t={T_(`${counts[t.id]} ${counts[t.id] === 1 ? 'post' : 'posts'}`, `${counts[t.id]} 篇`)} /></span>}</p>
           </li>
@@ -104,19 +112,26 @@ const contactLinks = [...links, { id: 'resume', label: 'Resume', handle: '', hre
   .now li { position: relative; padding-left: 22px; font-size: 17px; }
   .now li::before { content: ''; position: absolute; left: 2px; top: .68em; width: 9px; height: 1.5px; background: var(--acc); }
 
-  /* The topic index: the one loud element on the page. */
-  .topics ol { list-style: none; padding: 0; margin: 0; }
-  .topics li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 18px 0 20px; }
-  .topics li + li { border-top: 1px solid var(--line); }
-  .topics h3 {
-    font-size: clamp(32px, 6.4vw, 52px); line-height: 1.02; font-weight: 640;
-    letter-spacing: -.035em; color: var(--fg);
+  /* The topic index: four colour blocks, one per topic. The one loud element. */
+  .tiles { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tiles li {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
+    min-height: 280px; padding: 28px; border-radius: 18px;
+    background: var(--c); color: #fff;
   }
-  .topics p { color: var(--mut); font-size: 16px; max-width: 34em; }
-  @media (min-width: 860px) {
-    .topics li { grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; padding: 22px 0 24px; }
-    .topics p { padding-top: .9em; }
+  .tiles h3 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1; font-weight: 650; letter-spacing: -.03em; }
+  .tiles p { font-size: 15.5px; line-height: 1.5; color: rgb(255 255 255 / .82); max-width: 30em; }
+  .tiles .count { color: #fff; font-weight: 600; }
+  .glyph { position: absolute; top: 22px; right: 22px; width: 96px; height: 96px; z-index: -1; fill: rgb(255 255 255 / .9); stroke: rgb(255 255 255 / .9); opacity: .5; transition: transform .5s cubic-bezier(.2,.7,.2,1), opacity .3s; }
+  .tiles li:hover .glyph { transform: rotate(-8deg) scale(1.06); opacity: .75; }
+  :global([data-theme='dark']) .tiles li { background: color-mix(in srgb, var(--c) 78%, #000); }
+  @media (max-width: 720px) {
+    .tiles { grid-template-columns: 1fr; gap: 10px; }
+    .tiles li { min-height: 200px; padding: 22px; border-radius: 16px; }
+    .glyph { width: 72px; height: 72px; top: 18px; right: 18px; }
   }
+  @media (prefers-reduced-motion: reduce) { .glyph { transition: none; } }
 
   .writing ul { list-style: none; padding: 0; margin: 0; }
   .writing li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
