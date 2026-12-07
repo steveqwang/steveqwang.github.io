@@ -342,12 +342,13 @@ a.proj:hover { translate: 0 -3px; }
 .post-wrap > .read { margin: 0 auto; }
 .post-wrap.has-toc { display: grid; grid-template-columns: minmax(0, var(--read)) 200px; justify-content: space-between; gap: 48px; }
 .post-wrap.has-toc > .read { margin: 0; }
-.toc { position: sticky; top: 32px; align-self: start; margin-top: 64px; font-size: 13.5px; line-height: 1.45; }
+.toc { position: sticky; top: 104px; align-self: start; margin-top: 64px; font-size: 13.5px; line-height: 1.45; }
 .toc p { font-weight: 650; color: var(--fg); margin-bottom: 10px; }
-.toc ol { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--line); }
+.toc ol { position: relative; list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--line); }
+.toc-mark { position: absolute; left: -1px; top: 0; width: 2px; height: 0; background: var(--acc); border-radius: 2px; opacity: 0; transition: transform .4s cubic-bezier(.3,.7,.1,1), height .4s cubic-bezier(.3,.7,.1,1), opacity .3s; }
 .toc a { display: block; padding: 5px 0 5px 12px; margin-left: -1px; border-left: 2px solid transparent; color: var(--faint); text-decoration: none; }
 .toc a:hover { color: var(--fg); }
-.toc a[aria-current] { color: var(--fg); border-left-color: var(--acc); }
+.toc a[aria-current] { color: var(--fg); }
 @media (max-width: 1080px) {
   .post-wrap.has-toc { display: block; }
   .post-wrap.has-toc > .read { margin: 0 auto; }
@@ -442,6 +443,21 @@ a.proj:hover { translate: 0 -3px; }
 [data-reveal].pre.in:has([data-reveal-child]) { animation: none; }
 [data-reveal].pre.in [data-reveal-child] { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+
+/* Post details: section links, code copy, image zoom (wired up in blog/[...slug].astro). */
+.prose h2, .prose h3 { position: relative; }
+.h-anchor { margin-left: .35em; color: var(--faint); text-decoration: none; font-weight: 400; opacity: 0; transition: opacity .2s; }
+.prose h2:hover .h-anchor, .prose h3:hover .h-anchor, .h-anchor:focus-visible { opacity: 1; }
+.h-anchor:hover { color: var(--acc); }
+pre.has-copy { position: relative; }
+.copy { position: absolute; top: 8px; right: 8px; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg2); color: var(--mut);
+  font: 500 12px/1.4 var(--sans); cursor: pointer; opacity: 0; transition: opacity .2s; }
+pre:hover .copy, .copy:focus-visible, .copy.done { opacity: 1; }
+.copy.done { color: var(--acc); }
+.zoomable { cursor: zoom-in; }
+.zoom-overlay { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 4vmin; cursor: zoom-out;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.zoom-overlay img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 30px 80px -30px rgb(0 0 0 / .5); }
 
 /* Reading progress on posts: a thin bar under the header, driven by the scroll itself. */
 .read-progress { display: none; }

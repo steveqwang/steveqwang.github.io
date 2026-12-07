@@ -42,7 +42,7 @@ const topic = topics.find((t) => t.id === d.topic);
   {showToc && (
     <nav class="toc" aria-label={ui.toc.en}>
       <p><T t={ui.toc} /></p>
-      <ol lang={lang}>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      <ol lang={lang}><span class="toc-mark" aria-hidden="true"></span>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
     </nav>
   )}
   </div>
@@ -58,9 +58,62 @@ const topic = topics.find((t) => t.id === d.topic);
       let current = heads[0];
       for (const h of heads) if (h.getBoundingClientRect().top < 120) current = h;
       links.forEach((a) => a.removeAttribute('aria-current'));
-      byId.get(current.id)?.setAttribute('aria-current', 'true');
+      const on = byId.get(current.id);
+      on?.setAttribute('aria-current', 'true');
+      // The marker glides to the current entry.
+      const mk = document.querySelector<HTMLElement>('.toc-mark');
+      if (mk && on) { mk.style.transform = `translateY(${on.offsetTop}px)`; mk.style.height = `${on.offsetHeight}px`; mk.style.opacity = '1'; }
     };
     addEventListener('scroll', mark, { passive: true });
     mark();
+  }
+
+  const prose = document.querySelector<HTMLElement>('.prose');
+  if (prose) {
+    // A small link mark beside each section heading, to share a section.
+    prose.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((h) => {
+      const a = document.createElement('a');
+      a.className = 'h-anchor'; a.href = `#${h.id}`; a.textContent = '#';
+      a.setAttribute('aria-label', 'Link to this section');
+      h.append(a);
+    });
+    // Copy button on code blocks.
+    prose.querySelectorAll<HTMLElement>('pre').forEach((pre) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+      b.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? pre.innerText);
+        b.textContent = '✓'; b.classList.add('done');
+        setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1400);
+      });
+      pre.classList.add('has-copy'); pre.append(b);
+    });
+    // Click an image to see it large; it grows out of its place in the text.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    prose.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+      img.classList.add('zoomable');
+      img.addEventListener('click', () => {
+        const run = (f: () => void) => (!still && document.startViewTransition ? document.startViewTransition(f) : f());
+        img.style.viewTransitionName = 'zoom-img';
+        run(() => {
+          const ov = document.createElement('div');
+          ov.className = 'zoom-overlay';
+          const big = img.cloneNode() as HTMLImageElement;
+          big.classList.remove('zoomable'); big.style.viewTransitionName = 'zoom-img';
+          img.style.viewTransitionName = ''; img.style.visibility = 'hidden';
+          ov.append(big); document.body.append(ov);
+          const close = () => {
+            big.style.viewTransitionName = '';
+            img.style.viewTransitionName = 'zoom-img';
+            run(() => { ov.remove(); img.style.visibility = ''; big.style.viewTransitionName = ''; });
+            setTimeout(() => { img.style.viewTransitionName = ''; }, 600);
+            removeEventListener('keydown', esc);
+          };
+          const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+          ov.addEventListener('click', close); addEventListener('keydown', esc);
+          big.style.viewTransitionName = 'zoom-img';
+        });
+      });
+    });
   }
 </script>
