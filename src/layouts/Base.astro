@@ -58,16 +58,39 @@ const og = `${site.url}/og.png`;
   <script is:inline>
     (function () {
       var d = document.documentElement;
-      document.getElementById('theme-toggle').onclick = function () {
-        d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark';
-        localStorage.setItem('theme', d.dataset.theme);
+      var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Run a change inside a view transition when the browser has one.
+      // kind 'theme': the new theme spreads out in a circle from the button.
+      function swap(kind, change, from) {
+        if (still || !document.startViewTransition) { change(); return; }
+        d.dataset.vt = kind;
+        var r = from.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+        var end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        var t = document.startViewTransition(change);
+        t.ready.then(function () {
+          if (kind !== 'theme') return;
+          d.animate({ clipPath: ['circle(0 at ' + x + 'px ' + y + 'px)', 'circle(' + end + 'px at ' + x + 'px ' + y + 'px)'] },
+            { duration: 650, easing: 'cubic-bezier(.6,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+        });
+        t.finished.finally(function () { delete d.dataset.vt; });
+      }
+      var tt = document.getElementById('theme-toggle');
+      tt.onclick = function () {
+        swap('theme', function () {
+          d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark';
+          localStorage.setItem('theme', d.dataset.theme);
+        }, tt);
       };
-      document.getElementById('lang-toggle').onclick = function () {
-        d.dataset.lang = d.dataset.lang === 'zh' ? 'en' : 'zh';
-        d.lang = d.dataset.lang === 'zh' ? 'zh-CN' : 'en';
-        localStorage.setItem('lang', d.dataset.lang);
+      var lt = document.getElementById('lang-toggle');
+      lt.onclick = function () {
+        swap('lang', function () {
+          d.dataset.lang = d.dataset.lang === 'zh' ? 'en' : 'zh';
+          d.lang = d.dataset.lang === 'zh' ? 'zh-CN' : 'en';
+          localStorage.setItem('lang', d.dataset.lang);
+        }, lt);
       };
     })();
   </script>
+  <script>import '../scripts/fx';</script>
 </body>
 </html>

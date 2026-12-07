@@ -1,0 +1,152 @@
+---
+// The site's mark, made solid: a cut garnet drawn in 3D on a canvas on the home page.
+// It turns slowly, leans towards the pointer, and can be dragged to spin (with
+// inertia). Plain canvas 2D, no libraries: the gem is ~60 flat facets, sorted back
+// to front and shaded with one light, drawn slightly translucent so the back facets
+// show through like glass. With reduced motion it is drawn once and stays still.
+---
+<div class="gem" aria-hidden="true">
+  <canvas></canvas>
+  <span class="gem-shadow"></span>
+</div>
+
+<script>
+  type V = [number, number, number];
+  const N = 8;
+  const ring = (n: number, r: number, y: number, off = 0): V[] =>
+    Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + off; return [Math.cos(a) * r, y, Math.sin(a) * r]; });
+
+  // A simplified round brilliant: table, crown, girdle, pavilion, culet.
+  const T = ring(N, 0.56, 0.44);
+  const G = ring(N * 2, 1, 0.1);
+  const Gb = ring(N * 2, 1, 0.02);
+  const M = ring(N, 0.5, -0.5, Math.PI / N);
+  const C: V = [0, -1.02, 0];
+  const faces: V[][] = [T];
+  for (let i = 0; i < N; i++) {
+    const j = (i + 1) % N, g0 = G[2 * i], g1 = G[2 * i + 1], g2 = G[(2 * i + 2) % (2 * N)];
+    faces.push([T[i], g0, g1], [T[i], g1, T[j]], [T[j], g1, g2]);
+  }
+  for (let k = 0; k < 2 * N; k++) { const l = (k + 1) % (2 * N); faces.push([G[k], G[l], Gb[l], Gb[k]]); }
+  for (let i = 0; i < N; i++) {
+    const a = Gb[2 * i], b = Gb[2 * i + 1], c = Gb[(2 * i + 2) % (2 * N)], m = M[i], mp = M[(i + N - 1) % N];
+    faces.push([a, b, m], [b, c, m], [a, m, mp], [m, C, mp]);
+  }
+  // Face normals pointing outwards (away from the centre).
+  const sub = (a: V, b: V): V => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const cross = (a: V, b: V): V => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = (a: V): V => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const model = faces.map((f) => {
+    const c = f.reduce((s, p) => [s[0] + p[0] / f.length, s[1] + p[1] / f.length, s[2] + p[2] / f.length] as V, [0, 0, 0] as V);
+    let n = norm(cross(sub(f[1], f[0]), sub(f[2], f[0])));
+    if (n[0] * c[0] + n[1] * c[1] + n[2] * c[2] < 0) n = [-n[0], -n[1], -n[2]];
+    return { f, c, n };
+  });
+
+  const root = document.querySelector<HTMLElement>('.gem');
+  const cv = root?.querySelector('canvas');
+  const ctx = cv?.getContext('2d');
+  if (root && cv && ctx) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0, dpr = 1;
+    const size = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+    };
+    size();
+    new ResizeObserver(() => { size(); if (still) draw(); }).observe(cv);
+
+    let yaw = 0.35, pitch = 0.42, vy = 0.0045, tx = 0, ty = 0, lx = 0, ly = 0;
+    let drag: { x: number; y: number; t: number } | null = null;
+    const L = norm([-0.45, 0.8, 0.55]);       // key light, up and to the left
+    const H2 = norm([L[0], L[1], L[2] + 1]);   // half-vector for the highlight
+
+    const rot = (p: V): V => {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch + ly * 0.25), sp = Math.sin(pitch + ly * 0.25);
+      const x = p[0] * cy - p[2] * sy, z = p[0] * sy + p[2] * cy;
+      const y2 = p[1] * cp - z * sp, z2 = p[1] * sp + z * cp;
+      const rz = lx * 0.12, cr = Math.cos(rz), sr = Math.sin(rz);
+      return [x * cr - y2 * sr, x * sr + y2 * cr, z2];
+    };
+
+    function draw() {
+      if (!ctx) return;
+      const dark = document.documentElement.dataset.theme === 'dark';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const s = Math.min(W, H) * 0.37, ox = W / 2, oy = H * 0.47;
+      const proj = (p: V) => { const k = 3.6 / (3.6 - p[2]); return [ox + p[0] * s * k, oy - p[1] * s * k] as const; };
+      const list = model.map((m) => {
+        const pts = m.f.map(rot), n = rot(m.n), c = rot(m.c);
+        return { pts, n, z: c[2] };
+      }).sort((a, b) => a.z - b.z);
+      for (const { pts, n } of list) {
+        const front = n[2] > 0;
+        const lam = Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
+        const spec = Math.pow(Math.max(0, n[0] * H2[0] + n[1] * H2[1] + n[2] * H2[2]), 28);
+        // Garnet: deep wine in shadow, rose where lit, near-white at the highlight.
+        const l = front ? 18 + lam * 34 + spec * 40 : 12 + lam * 10;
+        const sat = front ? 72 - spec * 40 : 60;
+        const a = front ? 0.9 : 0.55;
+        ctx.beginPath();
+        pts.forEach((p, i) => { const [x, y] = proj(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        ctx.closePath();
+        ctx.fillStyle = `hsla(${342 + lam * 6}, ${sat}%, ${Math.min(l, 92)}%, ${a})`;
+        ctx.fill();
+        ctx.lineWidth = front ? 1 : 0.6;
+        ctx.strokeStyle = front ? `rgba(255, 220, 230, ${0.18 + spec * 0.6})` : 'rgba(255, 200, 215, .08)';
+        ctx.stroke();
+      }
+      // A soft glint that drifts with the turn.
+      const gx = ox + Math.sin(yaw * 2) * s * 0.35 - s * 0.2, gy = oy - s * 0.5;
+      const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, s * 0.45);
+      g.addColorStop(0, dark ? 'rgba(255,235,240,.32)' : 'rgba(255,240,244,.45)');
+      g.addColorStop(1, 'rgba(255,240,244,0)');
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    if (still) draw();
+    else {
+      let on = true;
+      new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) requestAnimationFrame(tick); }).observe(cv);
+      addEventListener('pointermove', (e) => {
+        tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1;
+        if (drag) {
+          const dt = Math.max(1, e.timeStamp - drag.t);
+          vy = ((e.clientX - drag.x) / 180) * (16 / dt);
+          yaw += (e.clientX - drag.x) / 180;
+          drag = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+        }
+      }, { passive: true });
+      root.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; root.setPointerCapture(e.pointerId); root.classList.add('grab'); });
+      const up = () => { drag = null; root.classList.remove('grab'); };
+      root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);
+      function tick() {
+        if (!on) return;
+        lx += (tx - lx) * 0.05; ly += (ty - ly) * 0.05;
+        if (!drag) { vy += (0.0045 - vy) * 0.02; yaw += vy; }
+        draw();
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+    // Redraw at once when the theme changes.
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+</script>
+
+<style>
+  .gem { position: relative; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; user-select: none; }
+  .gem.grab { cursor: grabbing; }
+  canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
+  .gem-shadow {
+    position: absolute; left: 22%; right: 22%; bottom: 9%; height: 8%; border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--acc) 38%, transparent), transparent);
+    filter: blur(6px); animation: breathe 6s ease-in-out infinite;
+  }
+  @keyframes breathe { 50% { transform: scaleX(.86); opacity: .7; } }
+  @media (prefers-reduced-motion: reduce) { .gem-shadow { animation: none; } }
+</style>

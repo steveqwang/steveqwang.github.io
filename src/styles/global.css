@@ -63,7 +63,16 @@ p { margin: 0; }
 .skip:focus { left: 12px; top: 12px; z-index: 99; background: var(--bg2); padding: 8px 12px; }
 
 /* ── Header ── */
-.site-header { position: relative; z-index: 20; }
+.site-header {
+  position: sticky; top: 0; z-index: 20; view-transition-name: site-header;
+  border-bottom: 1px solid transparent; transition: background-color .3s, border-color .3s, backdrop-filter .3s;
+}
+/* Frosted glass once the page has scrolled (class set by src/scripts/fx.ts). */
+.site-header.scrolled {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: saturate(1.8) blur(18px); backdrop-filter: saturate(1.8) blur(18px);
+  border-bottom-color: color-mix(in srgb, var(--line) 70%, transparent);
+}
 .bar { display: flex; align-items: center; gap: 28px; height: 72px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
 .brand:hover { color: var(--fg); }
@@ -82,6 +91,7 @@ p { margin: 0; }
 [data-theme='dark'] .i-moon, [data-theme='light'] .i-sun, :root:not([data-theme]) .i-sun { display: none; }
 
 @media (max-width: 640px) {
+  .site-header { position: relative; }
   /* Two rows on phones: mark + tools, then the nav as a swipeable strip. */
   .bar { flex-wrap: wrap; gap: 0 16px; height: auto; padding-top: 12px; }
   .brand { height: 40px; }
@@ -385,4 +395,49 @@ a.proj:hover { transform: translateY(-2px); }
   .area-toc ol { display: flex; gap: 20px; border: 0; }
   .area-toc a { margin: 0; padding: 12px 0 10px; border-left: 0; border-bottom: 2px solid transparent; white-space: nowrap; }
   .area-toc a[aria-current] { border-bottom-color: var(--c); }
+}
+
+/* ───────────────────────────────────────────────
+   Motion. Everything here is switched off under prefers-reduced-motion.
+   ─────────────────────────────────────────────── */
+
+/* Page-to-page: the browser cross-fades between pages and morphs elements that
+   share a view-transition-name (a home door grows into its area's hero). */
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3,.7,.1,1); }
+::view-transition-old(root) { animation: .28s cubic-bezier(.4,0,1,1) both vt-out; }
+::view-transition-new(root) { animation: .42s cubic-bezier(0,0,.2,1) .06s both vt-in; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+::view-transition-old(site-header), ::view-transition-new(site-header) { animation: none; }
+/* Theme switch: the new theme spreads in a circle (driven from Base.astro), so the
+   whole page is one picture and nothing else animates. */
+[data-vt='theme'] .site-header, [data-vt='theme'] * { view-transition-name: none !important; }
+[data-vt='theme']::view-transition-old(root), [data-vt='theme']::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+[data-vt='lang'] * { view-transition-name: none !important; }
+[data-vt='lang']::view-transition-old(root) { animation: .2s ease-in both fade-out; }
+[data-vt='lang']::view-transition-new(root) { animation: .3s ease-out both vt-in; }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* Tilt (data-tilt): leans towards the pointer; a sheen follows it. */
+.tilt { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+.tilt.tilting { transition: transform .12s linear; }
+.tilt > .sheen {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / .2), transparent 42%);
+  opacity: 0; transition: opacity .4s;
+}
+.tilt.tilting > .sheen { opacity: 1; }
+
+/* Reveal (data-reveal): rises into place the first time it is seen. */
+[data-reveal].pre:not(.in), [data-reveal].pre:not(.in) [data-reveal-child] { opacity: 0; }
+[data-reveal].pre.in { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; }
+[data-reveal].pre.in:has([data-reveal-child]) { animation: none; }
+[data-reveal].pre.in [data-reveal-child] { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .tilt { transform: none; transition: none; }
+  .tilt > .sheen { display: none; }
 }

@@ -11,16 +11,18 @@ import type { Bi } from '../data/profile';
 
 interface Props { title: Bi; intro: Bi; color: string; glyph: string; sections: { id: string; t: Bi; n?: number }[] }
 const { title, intro, color, glyph, sections } = Astro.props;
+// Matches the home page door, so the door morphs into this hero on navigation.
+const vt = ({ Tech: 'tech', Investing: 'invest', Life: 'life' } as Record<string, string>)[title.en] ?? 'x';
 ---
 <Base title={title.en} description={intro.en}>
   <div class="wrap area" style={`--c:${color}`}>
-    <header class="area-hero">
+    <header class="area-hero" style={`view-transition-name: area-${vt}`}>
       <Glyph kind={glyph} class="hero-glyph" />
-      <h1><T t={title} /></h1>
+      <h1 style={`view-transition-name: area-title-${vt}`}><T t={title} /></h1>
       <p class="intro"><T t={intro} /></p>
       <ul class="hero-stats">
         {sections.filter((s) => s.n).map((s) => (
-          <li><a href={`#${s.id}`}><b>{s.n}</b><T t={s.t} /></a></li>
+          <li><a href={`#${s.id}`}><b data-count={s.n}>{s.n}</b><T t={s.t} /></a></li>
         ))}
       </ul>
     </header>
@@ -49,4 +51,17 @@ const { title, intro, color, glyph, sections } = Astro.props;
   };
   addEventListener('scroll', update, { passive: true });
   update();
+
+  // The hero's big glyph drifts as the page scrolls.
+  const glyph = document.querySelector<SVGElement>('.area-hero .hero-glyph');
+  if (glyph && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let raf = 0;
+    addEventListener('scroll', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const y = Math.min(scrollY, 600);
+        glyph.style.transform = `translateY(${y * 0.18}px) rotate(${y * -0.03}deg)`;
+      });
+    }, { passive: true });
+  }
 </script>
