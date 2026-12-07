@@ -233,7 +233,7 @@ The "Principles" essay keeps its 家庭与人际关系 section as a heading only
 
 ## Site structure
 
-The header has three areas plus About: **Tech** (`/tech/`: knowledge map, latest writing, projects, tech books),
+The header has three areas plus About: **Tech** (`/tech/`: knowledge map, projects, tech books; a new tech post should get a node in the map, or it won't be reachable from /tech/),
 **Investing** (`/invest/`: investing posts, investing books) and **Life** (`/life/`: essays, travel, life books).
 The older pages (`/blog/`, `/projects/`, `/library/`, `/travel/`) still exist so old links keep working.
 
