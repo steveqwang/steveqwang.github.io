@@ -23,8 +23,8 @@ const lang = d.lang === 'zh' ? 'zh-CN' : 'en';
       {d.tags.length > 0 && <div class="chips">{d.tags.map((t) => <span class="chip">{t}</span>)}</div>}
       <div class="btns">
         {d.embed && <a class="btn primary" href={d.embed} target="_blank" rel="noopener"><T t={ui.projects.open} /></a>}
-        {d.link && <a class="btn" href={d.link} target="_blank" rel="noopener"><T t={ui.projects.visit} /></a>}
-        {d.repo && <a class="btn" href={d.repo} target="_blank" rel="noopener"><T t={ui.projects.source} /></a>}
+        {d.link && d.link !== d.repo && <a class="btn" href={d.link} target="_blank" rel="noopener"><T t={ui.projects.visit} /></a>}
+        {d.repo && <a class={d.embed ? 'btn' : 'btn primary'} href={d.repo} target="_blank" rel="noopener"><T t={ui.projects.source} /></a>}
       </div>
     </header>
     {d.embed && (

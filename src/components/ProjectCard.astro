@@ -10,7 +10,9 @@ const href = p.data.status === 'wip' ? undefined : projectHref(p);
 const external = href && !projectHasPage(p);
 const Tag = href ? 'a' : 'div';
 const color = topics.find((t) => t.id === p.data.topic)?.color;
-const kind = p.data.embed ? T_('Interactive page', '交互页面') : T_('External link', '外部链接');
+const kind = p.data.embed ? T_('Interactive page', '交互页面')
+  : p.data.repo ? T_('Open source', '开源项目')
+  : T_('External link', '外部链接');
 ---
 <Tag class="proj" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} lang={p.data.lang === 'zh' ? 'zh-CN' : 'en'} style={color ? `--c:${color}` : undefined}>
   <div class="proj-top">
