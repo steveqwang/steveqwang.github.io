@@ -18,6 +18,20 @@ export const ui = {
     allProjects: T('All projects', '全部作品'),
     moreAbout: T('More about me', '更多关于我'),
   },
+  stream: {
+    title: T('Everything, newest first', '全部内容，按时间倒序'),
+    all: T('All', '全部'),
+    filter: T('Filter by topic', '按主题筛选'),
+    kinds: {
+      tech: T('Article', '文章'),
+      essays: T('Essay', '随笔'),
+      project: T('Project', '作品'),
+      map: T('Learning map', '学习地图'),
+    },
+    inZh: T('In Chinese', '中文'),
+    inEn: T('In English', '英文'),
+    empty: T('Nothing under this topic yet.', '这个主题下还没有内容。'),
+  },
   blog: {
     title: T('Writing', '文章'),
     intro: T('Technical notes on agents, backends and infrastructure — and essays on everything else.', '关于 Agent、后端与基础设施的技术笔记，以及其他一切的随笔。'),

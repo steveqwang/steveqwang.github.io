@@ -1,5 +1,6 @@
 ---
 core: AI 正在从“回答问题的模型”变成能读上下文、调工具、推进真实任务的执行层；工程师的手艺，是把它放进一个可验证的闭环里。
+coreEn: "AI is turning from a model that answers questions into an execution layer that reads context, calls tools and moves real tasks forward. The engineer’s craft is putting it inside a loop that can be verified."
 updated: 2026-12-07
 lang: zh
 ---

@@ -1,6 +1,8 @@
 ---
 title: 搭火
 description: 找“搭子”的社交小程序：发布活动、报名、向发起人提问、关注与私聊，配套会员、优惠券和邀请分成。2024 年上线运营，前后端均已开源。
+titleEn: Dahuo
+descriptionEn: "A WeChat Mini Program for finding activity partners: publish activities, sign up, ask the host questions, follow and chat, with memberships, coupons and referral earnings. Ran in 2024; client and backend are open source."
 date: 2024-01-01
 tags: [uni-app, Vue, Laravel, 微信小程序, 全栈]
 link: https://github.com/steveqwang/DahuoBackend

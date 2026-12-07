@@ -13,7 +13,7 @@ const topicOf = (p: Post) => topics.find((t) => t.id === p.data.topic);
     {posts.map((p) => {
       const t = topicOf(p);
       return (
-        <li>
+        <li class={p.data.translation ? p.data.lang : undefined}>
           <a href={postUrl(p)} class="post-row">
             <span class="post-main" lang={p.data.lang === 'zh' ? 'zh-CN' : 'en'}>
               <span class="post-title">{p.data.title}{p.data.draft && <em class="draft">draft</em>}</span>

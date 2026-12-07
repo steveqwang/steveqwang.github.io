@@ -14,12 +14,12 @@ const kind = p.data.embed ? T_('Interactive page', '交互页面')
   : p.data.repo ? T_('Open source', '开源项目')
   : T_('External link', '外部链接');
 ---
-<Tag class="proj" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} lang={p.data.lang === 'zh' ? 'zh-CN' : 'en'} style={color ? `--c:${color}` : undefined}>
+<Tag class="proj" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} lang={p.data.descriptionEn ? undefined : p.data.lang === 'zh' ? 'zh-CN' : 'en'} style={color ? `--c:${color}` : undefined}>
   <div class="proj-top">
     <span class="proj-kind"><T t={kind} /></span>
     {p.data.status === 'wip' && <span class="badge"><T t={ui.projects.wip} /></span>}
   </div>
-  <h3>{p.data.title}</h3>
-  <p>{p.data.description}</p>
+  <h3>{p.data.titleEn ? <T t={T_(p.data.titleEn, p.data.title)} /> : p.data.title}</h3>
+  <p>{p.data.descriptionEn ? <T t={T_(p.data.descriptionEn, p.data.description)} /> : p.data.description}</p>
   {p.data.tags.length > 0 && <div class="chips">{p.data.tags.map((t) => <span class="chip">{t}</span>)}</div>}
 </Tag>

@@ -1,6 +1,7 @@
 ---
 title: agentgate
 description: 策略执行型 MCP 网关：把任意 OpenAPI 服务暴露成 Agent 工具，带角色权限、高风险调用人工审批、限流和审计日志。
+descriptionEn: "A policy-enforcing MCP gateway: exposes any OpenAPI service as agent tools, with role-based access, human approval for risky calls, rate limits and an audit log."
 date: 2026-12-07
 tags: [Python, MCP, Agent 安全, OpenAPI]
 link: https://github.com/steveqwang/agentgate

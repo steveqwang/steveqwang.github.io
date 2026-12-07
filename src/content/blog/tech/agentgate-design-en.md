@@ -6,6 +6,7 @@ tags: [MCP, Agent security, agentgate]
 lang: en
 topic: agents
 format: article
+translation: tech/agentgate-design
 ---
 
 *中文版：[把 API 交给 Agent 之前：agentgate 的设计取舍](/blog/tech/agentgate-design/)*

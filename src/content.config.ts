@@ -19,6 +19,9 @@ const blog = defineCollection({
     topic: z.enum(['llm', 'agents', 'distributed', 'ai-eng']).optional(),
     // article = finished long-form; note = learning notes / TIL.
     format: z.enum(['article', 'note']).default('article'),
+    // Id of the same post in the other language, e.g. 'tech/agentgate-design-en'.
+    // Lists then show only the version matching the 中文/EN switch.
+    translation: z.string().optional(),
   }),
 });
 
@@ -29,6 +32,9 @@ const projects = defineCollection({
     .object({
       title: z.string(),
       description: z.string(),
+      // Optional English title / description, shown when the site is switched to EN.
+      titleEn: z.string().optional(),
+      descriptionEn: z.string().optional(),
       date: z.coerce.date(),
       tags: z.array(z.string()).default([]),
       featured: z.boolean().default(false),
@@ -55,6 +61,7 @@ const topicMaps = defineCollection({
   schema: z.object({
     // One-sentence "core question" shown big under the topic name.
     core: z.string(),
+    coreEn: z.string().optional(),   // English version of `core`, shown in EN mode
     updated: z.coerce.date().optional(),
     lang: z.enum(['zh', 'en']).default('zh'),
   }),

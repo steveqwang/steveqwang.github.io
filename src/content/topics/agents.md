@@ -1,5 +1,6 @@
 ---
 core: Agent 是模型、上下文、工具、执行循环及反馈的组合；Harness 是让这套能力可靠运行的外部工程系统，而不是另一个模型。
+coreEn: "An agent is a model plus context, tools, an execution loop and feedback. The harness is the engineering around it that makes it run reliably, not another model."
 updated: 2026-11-28
 lang: zh
 ---

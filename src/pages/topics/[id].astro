@@ -38,7 +38,7 @@ const others = topics.filter((x) => x.id !== t.id);
       </header>
       {map && Map ? (
         <div class="map" lang={mapLang}>
-          <p class="core">{map.data.core}</p>
+          <p class="core">{map.data.coreEn ? <T t={{ en: map.data.coreEn, zh: map.data.core }} /> : map.data.core}</p>
           <div class="prose"><Map /></div>
         </div>
       ) : (

@@ -6,6 +6,7 @@ tags: [MCP, Agent 安全, agentgate]
 lang: zh
 topic: agents
 format: article
+translation: tech/agentgate-design-en
 ---
 
 *English version: [Before you hand an agent your API](/blog/tech/agentgate-design-en/)*
