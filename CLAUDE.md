@@ -13,6 +13,10 @@ src/
     blog/tech/          ← technical posts, one .md file each
     blog/essays/        ← essays / non-technical posts
     projects/           ← one .md file per project
+    topics/             ← one learning map per topic: llm.md, agents.md, distributed.md, ai-eng.md
+    library/            ← one .md file per book / video / article on the bookshelf
+    travel/             ← one .md file per trip
+  data/topics.ts        ← the four topics: name, colour, one-line scope
   content.config.ts     ← which fields a post / project must have (build fails if one is wrong)
   pages/                ← one file per URL (index = /, about = /about/, blog/… = /blog/…)
   components/ layouts/  ← reusable pieces (header, footer, post list, project card…)
@@ -154,6 +158,65 @@ lang: en
 
 Optional fields: `status: wip` shows the card with an "In progress" badge and no link; `draft: true` hides it on the live site.
 If no project has `featured: true`, the home page shows the newest ones.
+
+## Add a learning map to a topic page
+
+Each topic has a page at `/topics/<id>/` (ids: `llm`, `agents`, `distributed`, `ai-eng`).
+It shows the learning map, then every post and project whose `topic` matches.
+To fill in the map, create `src/content/topics/<id>.md`:
+
+```markdown
+---
+core: 一句话说明这个主题的核心问题（显示在地图顶部）
+updated: 2026-12-07
+lang: zh
+---
+
+## 第一阶段：……
+- ……
+```
+
+Until that file exists the page shows an "in progress" note instead.
+
+## Add a book (or video, article, podcast) to the Library
+
+One file per item in `src/content/library/`, e.g. `antifragile.md`:
+
+```markdown
+---
+title: 反脆弱
+author: Nassim Nicholas Taleb
+kind: book          # book | video | podcast | article | essay
+shelf: life         # life | tech | investing | other
+insight: 一两句话：它给我的核心启发
+link: https://...   # optional
+date: 2026-12-07    # optional, newest first
+---
+
+（可选）更长的读书笔记写在这里，会显示在条目下方。
+```
+
+## Add a trip
+
+One file per trip in `src/content/travel/`, e.g. `2025-10-japan.md`:
+
+```markdown
+---
+title: 日本关西
+month: 2025-10          # year-month
+status: visited         # visited | planned
+places: [大阪, 京都, 奈良]
+summary: 一句话总结（可选）
+---
+
+（可选）游记正文。
+```
+
+## Privacy
+
+Only things meant to be public go in this repo: everything here is published.
+Notion pages about salary, offers, background checks, ventures, stock research or health stay out.
+The "Principles" essay keeps its 家庭与人际关系 section as a heading only, with a note that it is private.
 
 ## Edit your profile / About / contact links
 

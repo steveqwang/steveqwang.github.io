@@ -1,7 +1,6 @@
 ---
 // Shared body of /blog/, /blog/tech/, /blog/essays/
 import T from './T.astro';
-import SectionLabel from './SectionLabel.astro';
 import PostList from './PostList.astro';
 import { ui, type Category } from '../i18n/ui';
 import { getPosts, getTags, tagSlug } from '../utils/content';
@@ -26,7 +25,7 @@ const tabs = [
   <PostList posts={posts} />
   {tags.length > 0 && (
     <div class="tag-cloud">
-      <SectionLabel t={ui.blog.tags} as="p" />
+      <h2><T t={ui.blog.tags} /></h2>
       <div class="chips">{tags.map(([t, n]) => <a class="chip" href={`/blog/tags/${tagSlug(t)}/`}>#{t} <span>{n}</span></a>)}</div>
     </div>
   )}

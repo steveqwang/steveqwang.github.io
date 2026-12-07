@@ -1,0 +1,14 @@
+---
+// The small drawing for each topic (see src/data/topics.ts).
+interface Props { kind: string; class?: string }
+const { kind, class: cls } = Astro.props;
+const ang = [0, 72, 144, 216, 288];
+---
+<svg class={cls} viewBox="0 0 120 120" aria-hidden="true">
+  {kind === 'tokens' && Array.from({ length: 25 }, (_, i) => (
+    <rect x={8 + (i % 5) * 22} y={8 + Math.floor(i / 5) * 22} width="16" height="16" rx="3" opacity={[0.9, 0.35, 0.6, 0.2, 0.75][(i * 7) % 5]} />
+  ))}
+  {kind === 'loop' && <g fill="none" stroke-width="7" stroke-linecap="round"><path d="M30 60a30 30 0 0 1 52-20" /><path d="M90 60a30 30 0 0 1-52 20" /><path d="M76 24l8 16-17 3" /><path d="M44 96l-8-16 17-3" /></g>}
+  {kind === 'ring' && <g><circle cx="60" cy="60" r="38" fill="none" stroke-width="3" opacity=".55" />{ang.map((a) => <circle cx={60 + 38 * Math.cos((a - 90) * Math.PI / 180)} cy={60 + 38 * Math.sin((a - 90) * Math.PI / 180)} r="9" />)}</g>}
+  {kind === 'brackets' && <g fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M42 30L18 60l24 30" /><path d="M78 30l24 30-24 30" /><path d="M66 24L54 96" opacity=".55" /></g>}
+</svg>

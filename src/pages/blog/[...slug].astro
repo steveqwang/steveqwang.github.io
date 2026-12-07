@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import T from '../../components/T.astro';
 import { ui, categories } from '../../i18n/ui';
+import { topics } from '../../data/topics';
 import { getPosts, category, fmtDate, readingMinutes, tagSlug } from '../../utils/content';
 
 export async function getStaticPaths() {
@@ -13,22 +14,24 @@ const { Content } = await render(post);
 const d = post.data;
 const cat = category(post);
 const lang = d.lang === 'zh' ? 'zh-CN' : 'en';
+const topic = topics.find((t) => t.id === d.topic);
 ---
 <Base title={d.title} description={d.description} type="article">
   <article class="wrap read">
     <header class="post-head" lang={lang}>
-      <a class="back" href={`/blog/${cat}/`}>← <T t={categories[cat]} /></a>
+      <a class="back" href={`/blog/${cat}/`}><T t={categories[cat]} /></a>
       <h1>{d.title}</h1>
       {d.description && <p class="desc">{d.description}</p>}
       <div class="meta">
+        {topic && <a class="topic-link" href={`/topics/${topic.id}/`} style={`--c:${topic.color}`}><T t={topic.name} /></a>}
         <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>
         {d.updated && <span><T t={ui.blog.updated} /> {fmtDate(d.updated)}</span>}
         <span>{readingMinutes(post.body)} <T t={ui.blog.min} /></span>
-        {d.tags.map((t) => <a href={`/blog/tags/${tagSlug(t)}/`}>#{t}</a>)}
+        {d.tags.length > 0 && <span class="chips">{d.tags.map((t) => <a class="chip" href={`/blog/tags/${tagSlug(t)}/`}>{t}</a>)}</span>}
         {d.draft && <span class="draft">draft</span>}
       </div>
     </header>
     <div class="prose" lang={lang}><Content /></div>
-    <footer class="post-foot"><a class="more" href="/blog/">← <T t={ui.blog.back} /></a></footer>
+    <footer class="post-foot"><a class="more" href="/blog/"><T t={ui.blog.back} /></a></footer>
   </article>
 </Base>

@@ -42,3 +42,24 @@ export function readingMinutes(text = '') {
 }
 
 export const fmtDate = (d: Date) => d.toISOString().slice(0, 10);
+
+// ── Topics, library, travel ─────────────────────────────────
+export type TopicMap = CollectionEntry<'topicMaps'>;
+export type LibraryItem = CollectionEntry<'library'>;
+export type Trip = CollectionEntry<'travel'>;
+
+export async function getTopicMap(id: string) {
+  return (await getCollection('topicMaps')).find((m) => m.id === id);
+}
+
+export async function getLibrary() {
+  return (await getCollection('library', (b) => visible(b.data))).sort(
+    (a, b) => (b.data.date?.valueOf() ?? 0) - (a.data.date?.valueOf() ?? 0) || a.data.title.localeCompare(b.data.title),
+  );
+}
+
+export async function getTrips() {
+  return (await getCollection('travel', (t) => visible(t.data))).sort((a, b) => b.data.month.valueOf() - a.data.month.valueOf());
+}
+
+export const fmtMonth = (d: Date) => d.toISOString().slice(0, 7);

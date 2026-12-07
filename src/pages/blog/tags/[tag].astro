@@ -17,9 +17,9 @@ const { tag, posts } = Astro.props;
 <Base title={`#${tag}`}>
   <div class="wrap">
     <header class="page-head">
-      <a class="back" href="/blog/">← <T t={ui.blog.back} /></a>
-      <p class="label"><T t={ui.blog.taggedWith} /></p>
-      <h1>#{tag}</h1>
+      <a class="back" href="/blog/"><T t={ui.blog.back} /></a>
+      <h1>{tag}</h1>
+      <p class="intro"><T t={ui.blog.taggedWith} /></p>
     </header>
     <PostList posts={posts} />
   </div>

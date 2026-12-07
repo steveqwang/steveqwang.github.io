@@ -1,8 +1,0 @@
----
-// Small mono label above a section heading, e.g. "01 — About".
-import T from './T.astro';
-import type { Bi } from '../data/profile';
-interface Props { n?: string; t: Bi; as?: 'h2' | 'p' }
-const { n, t, as: Tag = 'h2' } = Astro.props;
----
-<Tag class="label">{n && <span class="label-n">{n}</span>}<T t={t} /></Tag>

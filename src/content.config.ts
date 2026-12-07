@@ -48,4 +48,46 @@ const projects = defineCollection({
     }),
 });
 
-export const collections = { blog, projects };
+// Learning map shown at the top of a topic page: src/content/topics/<topic-id>.md
+// (llm.md, agents.md, distributed.md, ai-eng.md). The Markdown body is the map.
+const topicMaps = defineCollection({
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/topics' }),
+  schema: z.object({
+    // One-sentence "core question" shown big under the topic name.
+    core: z.string(),
+    updated: z.coerce.date().optional(),
+    lang: z.enum(['zh', 'en']).default('zh'),
+  }),
+});
+
+// Bookshelf. One file per item: src/content/library/<name>.md
+// Fields mirror the Notion "Library｜阅读与思想" database.
+const library = defineCollection({
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/library' }),
+  schema: z.object({
+    title: z.string(),
+    author: z.string().optional(),
+    kind: z.enum(['book', 'video', 'podcast', 'article', 'essay']).default('book'),
+    shelf: z.enum(['life', 'tech', 'investing', 'other']),
+    insight: z.string().optional(),     // 核心启发, one or two sentences
+    link: z.string().url().optional(),  // 原文链接
+    date: z.coerce.date().optional(),   // when you added / read it
+    draft: z.boolean().default(false),
+  }),
+});
+
+// Travel log. One file per trip: src/content/travel/<name>.md
+// Fields mirror the Notion "旅行档案" database. The body is optional notes.
+const travel = defineCollection({
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/travel' }),
+  schema: z.object({
+    title: z.string(),
+    month: z.coerce.date(),             // e.g. 2025-10-01 (month precision)
+    status: z.enum(['visited', 'planned']).default('visited'),
+    places: z.array(z.string()).default([]),
+    summary: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { blog, projects, topicMaps, library, travel };

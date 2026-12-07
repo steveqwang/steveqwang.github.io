@@ -6,6 +6,6 @@ interface Props { t: Bi }
 const { t } = Astro.props;
 ---
 <div class="empty">
-  <span class="empty-tag"><span class="blink" aria-hidden="true">▍</span><T t={ui.empty.soon} /></span>
+  <span class="empty-tag"><T t={ui.empty.soon} /></span>
   <p><T t={t} /></p>
 </div>

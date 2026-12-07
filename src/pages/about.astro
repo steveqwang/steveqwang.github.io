@@ -1,94 +1,93 @@
 ---
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
-import SectionLabel from '../components/SectionLabel.astro';
 import { about, experience, work, skills, education, life, aboutNav, personLd, hero, stats } from '../data/profile';
 ---
 <Base title="About" type="profile" jsonLd={personLd}>
-  <section class="section" id="about">
-    <div class="wrap">
-      <SectionLabel n="01" t={about.label} />
-      <h1 class="sec-title about-title"><T t={about.heading} /></h1>
-      <p class="about-tagline"><T t={hero.tagline} /></p>
-      <p class="about-lead"><T t={hero.lead} /></p>
-      <div class="stats">{stats.map((x) => <div class="stat"><b>{x.n}</b><span><T t={x.t} /></span></div>)}</div>
-      <div class="prose-lg">{about.paragraphs.map((p) => <p><T t={p} html /></p>)}</div>
-      <nav class="subnav" aria-label="On this page">{aboutNav.slice(1).map((s) => <a href={`#${s.id}`}>↓ <T t={s.t} /></a>)}</nav>
-    </div>
-  </section>
+  <div class="wrap">
+    <section class="ab-sec" id="about">
+      <div class="ab-label"><p><T t={about.label} /></p></div>
+      <div>
+        <h1 class="sec-title about-title"><T t={about.heading} /></h1>
+        <p class="about-tagline"><T t={hero.tagline} /></p>
+        <p class="about-lead"><T t={hero.lead} /></p>
+        <div class="stats">{stats.map((x) => <div class="stat"><b>{x.n}</b><span><T t={x.t} /></span></div>)}</div>
+        <div class="prose-lg">{about.paragraphs.map((p) => <p><T t={p} html /></p>)}</div>
+        <nav class="subnav" aria-label="On this page">{aboutNav.slice(1).map((s) => <a href={`#${s.id}`}><T t={s.t} /></a>)}</nav>
+      </div>
+    </section>
 
-  <section class="section" id="experience">
-    <div class="wrap">
-      <SectionLabel n="02" t={experience.label} />
-      <h2 class="sec-title"><T t={experience.heading} /></h2>
-      <div class="jobs">
-        {experience.jobs.map((j, i) => (
-          <article class:list={['job', { next: i === 0 && j.bullets.length === 0 }]}>
-            <div class="job-meta"><T t={j.meta} /></div>
-            <div>
+    <section class="ab-sec" id="experience">
+      <div class="ab-label"><p><T t={experience.label} /></p></div>
+      <div>
+        <h2 class="sec-title"><T t={experience.heading} /></h2>
+        <div class="jobs">
+          {experience.jobs.map((j, i) => (
+            <article class:list={['job', { next: i === 0 && j.bullets.length === 0 }]}>
+              <div class="job-meta"><T t={j.meta} /></div>
               <h3 class="job-org">{j.org}</h3>
               <div class="job-role"><T t={j.role} /></div>
               {j.bullets.length > 0 && <ul>{j.bullets.map((b) => <li><T t={b} /></li>)}</ul>}
               {j.tags.length > 0 && <div class="chips">{j.tags.map((t) => <span class="chip">{t}</span>)}</div>}
-            </div>
-          </article>
-        ))}
+            </article>
+          ))}
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section" id="work">
-    <div class="wrap">
-      <SectionLabel n="03" t={work.label} />
-      <h2 class="sec-title"><T t={work.heading} /></h2>
-      <div class="cards">
-        {work.items.map((w) => (
-          <div>
-            <span class="glyph" aria-hidden="true">{w.icon}</span>
-            <h3><T t={w.title} /></h3>
-            <p><T t={w.body} /></p>
-            <div class="chips">{w.tags.map((t) => <span class="chip">{t}</span>)}</div>
-          </div>
-        ))}
-      </div>
-      <p class="note"><T t={work.note} /></p>
-    </div>
-  </section>
-
-  <section class="section" id="skills">
-    <div class="wrap">
-      <SectionLabel n="04" t={skills.label} />
-      <h2 class="sec-title"><T t={skills.heading} /></h2>
-      <div class="skill-rows">
-        {skills.groups.map((g) => (
-          <div class="skill-row"><h3><T t={g.g} /></h3><div class="chips">{g.s.map((s) => <span class="chip">{s}</span>)}</div></div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="education">
-    <div class="wrap">
-      <SectionLabel n="05" t={education.label} />
-      <h2 class="sec-title"><T t={education.heading} /></h2>
+    <section class="ab-sec" id="work">
+      <div class="ab-label"><p><T t={work.label} /></p></div>
       <div>
-        {education.schools.map((e) => (
-          <div class="edu"><b>{e.s}</b><span class="y">{e.y}</span><span class="d"><T t={e.d} /></span><span class="p">{e.p}</span></div>
-        ))}
+        <h2 class="sec-title"><T t={work.heading} /></h2>
+        <div class="cards">
+          {work.items.map((w) => (
+            <div>
+              <span class="glyph" aria-hidden="true">{w.icon}</span>
+              <h3><T t={w.title} /></h3>
+              <p><T t={w.body} /></p>
+              <div class="chips">{w.tags.map((t) => <span class="chip">{t}</span>)}</div>
+            </div>
+          ))}
+        </div>
+        <p class="note"><T t={work.note} /></p>
       </div>
-      <p class="note"><T t={education.languages} /></p>
-    </div>
-  </section>
+    </section>
 
-  <section class="section" id="life">
-    <div class="wrap">
-      <SectionLabel n="06" t={life.label} />
-      <h2 class="sec-title"><T t={life.heading} /></h2>
-      <div class="cards life">
-        {life.items.map((x) => (
-          <div><span class="emo" aria-hidden="true">{x.i}</span><h3><T t={x.t} /></h3><p><T t={x.b} /></p></div>
-        ))}
+    <section class="ab-sec" id="skills">
+      <div class="ab-label"><p><T t={skills.label} /></p></div>
+      <div>
+        <h2 class="sec-title"><T t={skills.heading} /></h2>
+        <div class="skill-rows">
+          {skills.groups.map((g) => (
+            <div class="skill-row"><h3><T t={g.g} /></h3><div class="chips">{g.s.map((s) => <span class="chip">{s}</span>)}</div></div>
+          ))}
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section class="ab-sec" id="education">
+      <div class="ab-label"><p><T t={education.label} /></p></div>
+      <div>
+        <h2 class="sec-title"><T t={education.heading} /></h2>
+        <div>
+          {education.schools.map((e) => (
+            <div class="edu"><b>{e.s}</b><span class="y">{e.y}</span><span class="d"><T t={e.d} /></span><span class="p">{e.p}</span></div>
+          ))}
+        </div>
+        <p class="note"><T t={education.languages} /></p>
+      </div>
+    </section>
+
+    <section class="ab-sec" id="life">
+      <div class="ab-label"><p><T t={life.label} /></p></div>
+      <div>
+        <h2 class="sec-title"><T t={life.heading} /></h2>
+        <div class="cards life">
+          {life.items.map((x) => (
+            <div><span class="emo" aria-hidden="true">{x.i}</span><h3><T t={x.t} /></h3><p><T t={x.b} /></p></div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
 </Base>

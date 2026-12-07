@@ -1,17 +1,21 @@
 ---
 import T from './T.astro';
 import { ui } from '../i18n/ui';
+import { T as T_ } from '../data/profile';
+import { topics } from '../data/topics';
 import { projectHref, projectHasPage, type Project } from '../utils/content';
 interface Props { p: Project }
 const { p } = Astro.props;
 const href = p.data.status === 'wip' ? undefined : projectHref(p);
 const external = href && !projectHasPage(p);
 const Tag = href ? 'a' : 'div';
+const color = topics.find((t) => t.id === p.data.topic)?.color;
+const kind = p.data.embed ? T_('Interactive page', '交互页面') : T_('External link', '外部链接');
 ---
-<Tag class="proj" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} lang={p.data.lang === 'zh' ? 'zh-CN' : 'en'}>
+<Tag class="proj" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} lang={p.data.lang === 'zh' ? 'zh-CN' : 'en'} style={color ? `--c:${color}` : undefined}>
   <div class="proj-top">
-    <span class="proj-kind">{p.data.embed ? 'interactive' : p.data.link ? 'link' : '—'}</span>
-    {p.data.status === 'wip' ? <span class="badge"><T t={ui.projects.wip} /></span> : <span class="arrow" aria-hidden="true">{external ? '↗' : '→'}</span>}
+    <span class="proj-kind"><T t={kind} /></span>
+    {p.data.status === 'wip' && <span class="badge"><T t={ui.projects.wip} /></span>}
   </div>
   <h3>{p.data.title}</h3>
   <p>{p.data.description}</p>

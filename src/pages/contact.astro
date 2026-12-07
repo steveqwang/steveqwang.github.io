@@ -1,14 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
-import SectionLabel from '../components/SectionLabel.astro';
 import { contact, links, site } from '../data/profile';
 import { ui } from '../i18n/ui';
 ---
 <Base title="Contact">
   <div class="wrap">
     <header class="page-head">
-      <SectionLabel t={contact.label} as="p" />
+      <p class="back"><T t={contact.label} /></p>
       <h1><T t={contact.heading} /></h1>
     </header>
     <ul class="contact-list">
@@ -16,12 +15,12 @@ import { ui } from '../i18n/ui';
         const ext = l.href.startsWith('http');
         return (
           <li><a href={l.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined}>
-            <span class="k">{l.label}</span><span class="v">{l.handle}</span><span class="a" aria-hidden="true">{ext ? '↗' : '→'}</span>
+            <span class="k">{l.label}</span><span class="v">{l.handle}</span>
           </a></li>
         );
       })}
       <li><a href={site.resume} target="_blank" rel="noopener">
-        <span class="k"><T t={ui.nav.resume} /></span><span class="v">PDF</span><span class="a" aria-hidden="true">↗</span>
+        <span class="k"><T t={ui.nav.resume} /></span><span class="v">PDF</span>
       </a></li>
     </ul>
   </div>
