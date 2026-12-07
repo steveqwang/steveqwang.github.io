@@ -1,10 +1,12 @@
 ---
-// Tech: projects, technical writing with the four learning maps, and the tech bookshelf.
+// Tech: the knowledge map (five directions) with the latest writing, then projects, then the tech bookshelf.
 import AreaPage from '../components/AreaPage.astro';
 import T from '../components/T.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Stream from '../components/Stream.astro';
 import Shelf from '../components/Shelf.astro';
+import KnowledgeMap from '../components/KnowledgeMap.astro';
+import { topics } from '../data/topics';
 import { ui } from '../i18n/ui';
 import { areaColor } from '../data/areas';
 import { getPosts, getProjects, getLibrary } from '../utils/content';
@@ -13,20 +15,26 @@ const a = ui.areas.tech;
 const projects = await getProjects();
 const writing = [...(await getPosts('tech')).map(fromPost), ...(await mapEntries())];
 const nWriting = writing.filter((e) => !(e.twin && e.lang === 'en')).length;
+const nNodes = topics.reduce((s, t) => s + t.nodes.length, 0);
 const nBooks = (await getLibrary()).filter((b) => b.data.shelf === 'tech').length;
 ---
 <AreaPage title={a.title} intro={a.intro} color={areaColor.tech} glyph="tokens" sections={[
-  { id: 'projects', t: a.projects, n: projects.length },
+  { id: 'knowledge', t: a.knowledge, n: nNodes },
   { id: 'writing', t: a.writing, n: nWriting },
+  { id: 'projects', t: a.projects, n: projects.length },
   { id: 'shelf', t: a.shelf, n: nBooks },
 ]}>
-  <section class="area-sec" id="projects">
-    <h2><T t={a.projects} /></h2>
-    <div class="proj-grid">{projects.map((p) => <ProjectCard p={p} />)}</div>
+  <section class="area-sec" id="knowledge">
+    <h2><T t={a.knowledge} /></h2>
+    <KnowledgeMap />
   </section>
   <section class="area-sec narrow" id="writing">
     <h2><T t={a.writing} /></h2>
     <Stream entries={writing} />
+  </section>
+  <section class="area-sec" id="projects">
+    <h2><T t={a.projects} /></h2>
+    <div class="proj-grid">{projects.map((p) => <ProjectCard p={p} />)}</div>
   </section>
   <section class="area-sec" id="shelf">
     <h2><T t={a.shelf} /></h2>

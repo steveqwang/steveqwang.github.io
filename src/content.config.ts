@@ -15,8 +15,8 @@ const blog = defineCollection({
     tags: z.array(z.string()).default([]),
     lang: z.enum(['zh', 'en']).default('zh'),
     draft: z.boolean().default(false),
-    // Tech posts: which of the four topics (see src/data/topics.ts).
-    topic: z.enum(['llm', 'agents', 'distributed', 'ai-eng']).optional(),
+    // Tech posts: which of the five directions (see src/data/topics.ts).
+    topic: z.enum(['llm', 'agents', 'distributed', 'classic', 'ai-eng']).optional(),
     // article = finished long-form; note = learning notes / TIL.
     format: z.enum(['article', 'note']).default('article'),
     // Id of the same post in the other language, e.g. 'tech/agentgate-design-en'.
@@ -47,7 +47,7 @@ const projects = defineCollection({
       repo: z.string().url().optional(),
       lang: z.enum(['zh', 'en']).default('zh'),
       draft: z.boolean().default(false),
-      topic: z.enum(['llm', 'agents', 'distributed', 'ai-eng']).optional(),
+      topic: z.enum(['llm', 'agents', 'distributed', 'classic', 'ai-eng']).optional(),
     })
     .refine((p) => p.status === 'wip' || p.link || p.embed, {
       message: 'A live project needs either `link` or `embed`.',

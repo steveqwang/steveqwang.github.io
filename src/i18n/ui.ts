@@ -41,9 +41,10 @@ export const ui = {
   areas: {
     tech: {
       title: T('Tech', '技术'),
-      intro: T('Agent systems, distributed systems, and the projects I build to learn them.', 'Agent 系统、分布式系统，以及我为了学懂它们而做的项目。'),
+      intro: T('AI systems, LLMs, distributed systems and the foundations under them, as notes, maps and projects.', 'AI 系统、大模型、分布式和它们底下的地基：笔记、学习地图和项目。'),
       projects: T('Projects', '项目'),
-      writing: T('Writing and learning maps', '文章与学习地图'),
+      knowledge: T('Knowledge map', '知识体系'),
+      writing: T('Latest writing', '最近写的'),
       shelf: T('Bookshelf', '技术书架'),
     },
     invest: {

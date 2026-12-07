@@ -1,0 +1,168 @@
+---
+// The knowledge map on /tech/: one tab per direction (src/data/topics.ts), and
+// for the chosen one, its subjects laid out in three columns (foundations, core,
+// advanced). A subject whose post exists is a solid, clickable card; the rest are
+// shown as planned. The chosen tab is kept in the URL (?track=llm).
+import T from './T.astro';
+import Glyph from './Glyph.astro';
+import { topics, levelName } from '../data/topics';
+import { T as T_ } from '../data/profile';
+import { getPosts, postUrl } from '../utils/content';
+
+const posts = await getPosts();
+const byId = new Map(posts.map((p) => [p.id, p]));
+const tracks = topics.map((t) => {
+  const nodes = t.nodes.map((n) => {
+    const post = n.post ? byId.get(n.post) : undefined;
+    const href = post ? postUrl(post) : n.href;
+    return { ...n, href, done: Boolean(href), isPost: Boolean(post) };
+  });
+  return { ...t, nodes, done: nodes.filter((n) => n.done).length };
+});
+const t = {
+  planned: T_('Planned', '规划中'), note: T_('Note', '笔记'), link: T_('Open', '查看'),
+  map: T_('Learning map', '学习地图'),
+  count: (d: number, n: number) => T_(`${d} of ${n} written`, `已写 ${d} / ${n}`),
+  legendDone: T_('Written: click to read', '已写：点开阅读'), legendPlan: T_('Planned: on the list to write', '规划中：打算写的'),
+};
+---
+<div class="km">
+  <div class="km-tabs" role="tablist" aria-label="Directions">
+    {tracks.map((tr, i) => (
+      <button type="button" role="tab" id={`km-tab-${tr.id}`} aria-controls={`km-${tr.id}`} aria-selected={i === 0 ? 'true' : 'false'} data-track={tr.id} style={`--c:${tr.color}`}>
+        <Glyph kind={tr.glyph} class="tab-glyph" />
+        <span class="tab-name"><T t={tr.name} /></span>
+        <span class="tab-count"><T t={t.count(tr.done, tr.nodes.length)} /></span>
+        <span class="tab-bar"><i style={`width:${(tr.done / tr.nodes.length) * 100}%`}></i></span>
+      </button>
+    ))}
+  </div>
+
+  {tracks.map((tr, i) => (
+    <div class="panel" role="tabpanel" id={`km-${tr.id}`} aria-labelledby={`km-tab-${tr.id}`} hidden={i !== 0} style={`--c:${tr.color}`}>
+      <div class="p-head">
+        <p class="scope"><T t={tr.scope} /></p>
+        <a class="maplink" href={`/topics/${tr.id}/`}><T t={t.map} /></a>
+      </div>
+      <div class="levels">
+        {([1, 2, 3] as const).map((lv) => (
+          <div class="level">
+            <h3><span class="lv-n">{lv}</span><T t={levelName[lv]} /></h3>
+            <ul>
+              {tr.nodes.filter((n) => n.level === lv).map((n) => (
+                <li>
+                  {n.done ? (
+                    <a class="node done" href={n.href}>
+                      <span class="n-t"><T t={n.t} /></span>
+                      <span class="n-d"><T t={n.d} /></span>
+                      <span class="n-tag"><T t={n.isPost ? t.note : t.link} /></span>
+                    </a>
+                  ) : (
+                    <div class="node plan">
+                      <span class="n-t"><T t={n.t} /></span>
+                      <span class="n-d"><T t={n.d} /></span>
+                      <span class="n-tag"><T t={t.planned} /></span>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p class="legend"><span><i class="k-done"></i><T t={t.legendDone} /></span><span><i class="k-plan"></i><T t={t.legendPlan} /></span></p>
+    </div>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.km').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const pick = (id: string, focus = false) => {
+      const tab = tabs.find((b) => b.dataset.track === id) ?? tabs[0];
+      tabs.forEach((b) => {
+        const on = b === tab;
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+        root.querySelector<HTMLElement>(`#km-${b.dataset.track}`)!.hidden = !on;
+      });
+      if (focus) tab.focus();
+      return tab.dataset.track!;
+    };
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => {
+        const id = pick(b.dataset.track!);
+        const url = new URL(location.href);
+        url.searchParams.set('track', id);
+        history.replaceState(null, '', url);
+      });
+      b.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length].dataset.track!, true); }
+      });
+    });
+    const initial = new URLSearchParams(location.search).get('track');
+    pick(initial ?? tabs[0].dataset.track!);
+  });
+</script>
+
+<style>
+  .km [hidden] { display: none !important; }
+  .km-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .km-tabs button {
+    position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    min-height: 118px; padding: 16px 16px 14px; border: 1px solid var(--line); border-radius: 16px;
+    background: var(--bg); color: var(--fg); font: inherit; text-align: left; cursor: pointer;
+    transition: border-color .15s, background .2s, color .2s, transform .2s;
+  }
+  .km-tabs button:hover { border-color: var(--c); transform: translateY(-2px); }
+  .km-tabs button[aria-selected='true'] { background: var(--c); border-color: var(--c); color: #fff; }
+  :global([data-theme='dark']) .km-tabs button[aria-selected='true'] { background: color-mix(in srgb, var(--c) 82%, #000); }
+  .km-tabs button:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+  .km-tabs :global(.tab-glyph) { position: absolute; right: -10px; top: -10px; width: 72px; height: 72px; z-index: -1; fill: var(--c); stroke: var(--c); opacity: .16; transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+  [aria-selected='true'] :global(.tab-glyph) { fill: #fff; stroke: #fff; opacity: .22; transform: rotate(-8deg) scale(1.1); }
+  .tab-name { font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+  .tab-count { margin-top: auto; font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  [aria-selected='true'] .tab-count { color: rgb(255 255 255 / .8); }
+  .tab-bar { width: 100%; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .tab-bar i { display: block; height: 100%; background: var(--c); border-radius: 4px; }
+  [aria-selected='true'] .tab-bar { background: rgb(255 255 255 / .25); }
+  [aria-selected='true'] .tab-bar i { background: #fff; }
+
+  .panel { margin-top: 14px; padding: 22px 22px 18px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line));
+    background: color-mix(in srgb, var(--c) 4%, var(--bg)); animation: km-in .25s ease-out; }
+  @keyframes km-in { from { transform: translateY(4px); } }
+  .p-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 18px; }
+  .scope { font-size: 16px; color: var(--mut); max-width: 44em; }
+  .maplink { font-size: 14.5px; font-weight: 600; color: var(--c); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+  :global([data-theme='dark']) .maplink { color: color-mix(in srgb, var(--c) 55%, #fff); }
+
+  .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .level h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; font-weight: 650; color: var(--mut); }
+  .lv-n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--c); color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .level ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .node { position: relative; display: block; padding: 12px 14px 12px; border-radius: 12px; text-decoration: none; }
+  .n-t { display: block; padding-right: 52px; font-size: 15px; font-weight: 600; line-height: 1.4; }
+  .n-d { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.55; color: var(--mut); }
+  .n-tag { position: absolute; top: 12px; right: 12px; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px; }
+  .node.done { background: var(--bg); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--line)); box-shadow: inset 3px 0 0 var(--c); transition: transform .15s, box-shadow .15s; }
+  .node.done:hover { transform: translateX(3px); box-shadow: inset 3px 0 0 var(--c), 0 6px 18px -10px color-mix(in srgb, var(--c) 60%, transparent); color: var(--fg); }
+  .node.done .n-tag { background: var(--c); color: #fff; }
+  .node.plan { border: 1px dashed var(--line); }
+  .node.plan .n-t { color: var(--mut); font-weight: 550; }
+  .node.plan .n-d { color: var(--faint); }
+  .node.plan .n-tag { color: var(--faint); background: var(--chip); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 16px; font-size: 13px; color: var(--faint); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend i { width: 14px; height: 10px; border-radius: 3px; }
+  .k-done { background: var(--c); }
+  .k-plan { border: 1px dashed var(--faint); }
+
+  @media (max-width: 1100px) {
+    .km-tabs { grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  }
+  @media (max-width: 860px) { .levels { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .panel { padding: 16px 12px 12px; } .km-tabs button { min-height: 100px; } }
+  @media (prefers-reduced-motion: reduce) { .panel { animation: none; } .km-tabs button, .node.done, .km-tabs :global(.tab-glyph) { transition: none; } }
+</style>
