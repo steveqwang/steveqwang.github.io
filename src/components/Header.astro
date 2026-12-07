@@ -20,6 +20,7 @@ const current = (i: (typeof items)[number]) => [i.href, ...i.also].some((p) => p
       <span class="brand-name">{site.name}</span>
     </a>
     <nav class="nav" aria-label="Main">
+      <span class="nav-pill" aria-hidden="true"></span>
       {items.map((i) => (
         <a href={i.href} aria-current={current(i) ? 'page' : undefined}><T t={i.t} /></a>
       ))}

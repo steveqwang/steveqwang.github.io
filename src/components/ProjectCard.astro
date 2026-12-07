@@ -16,7 +16,7 @@ const kind = p.data.embed ? T_('Interactive page', '交互页面')
   : p.data.repo ? T_('Open source', '开源项目')
   : T_('External link', '外部链接');
 ---
-<Tag class="proj" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} lang={p.data.descriptionEn ? undefined : p.data.lang === 'zh' ? 'zh-CN' : 'en'} style={color ? `--c:${color}` : undefined}>
+<Tag class="proj" data-tilt="3" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} lang={p.data.descriptionEn ? undefined : p.data.lang === 'zh' ? 'zh-CN' : 'en'} style={color ? `--c:${color}` : undefined}>
   <div class="proj-cover">
     <Glyph kind={topic?.glyph ?? 'brackets'} class="pc-glyph" />
     <h3 class="pc-name">{p.data.titleEn ? <T t={T_(p.data.titleEn, p.data.title)} /> : p.data.title}</h3>

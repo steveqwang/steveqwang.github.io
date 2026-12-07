@@ -47,12 +47,12 @@ const langAttr = (e: Entry) => (e.bi ? undefined : e.lang === 'zh' ? 'zh-CN' : '
   {[...months].map(([m, items]) => (
     <div class="month">
       <h3><T t={monthLabel(m)} /></h3>
-      <ol>
+      <ol data-reveal>
         {items.map((e) => {
           const color = topics.find((t) => t.id === e.topic)?.color;
           const Tag = e.href ? 'a' : 'div';
           return (
-            <li class:list={['entry', e.twin && e.lang]} data-topic={e.topic ?? ''} style={color ? `--c:${color}` : undefined}>
+            <li class:list={['entry', e.twin && e.lang]} data-reveal-child data-topic={e.topic ?? ''} style={color ? `--c:${color}` : undefined}>
               <time datetime={e.date.toISOString()}>{day(e.date)}</time>
               <Tag class="body" href={e.href} target={e.external ? '_blank' : undefined} rel={e.external ? 'noopener' : undefined}>
                 <span class="kind">

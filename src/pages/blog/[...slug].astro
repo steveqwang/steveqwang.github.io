@@ -20,6 +20,7 @@ const lang = d.lang === 'zh' ? 'zh-CN' : 'en';
 const topic = topics.find((t) => t.id === d.topic);
 ---
 <Base title={d.title} description={d.description} type="article">
+  <div class="read-progress" aria-hidden="true" style={topic ? `--c:${topic.color}` : undefined}></div>
   <div class:list={['wrap', 'post-wrap', { 'has-toc': showToc }]}>
   <article class="read">
     <header class="post-head" lang={lang}>

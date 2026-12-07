@@ -36,10 +36,10 @@ const t = {
       <button type="button" data-g={[g.k, ...(g.also ?? [])].join(',')} aria-pressed="false" style={`--g:${g.c}`}><i></i><T t={T_(g.en, g.k)} /> <span>{g.n}</span></button>
     ))}
   </div>
-  <ul class="wall">
+  <ul class="wall" data-reveal>
     {items.map((f) => (
-      <li data-genres={f.g}>
-        <a class="poster" href={`https://movie.douban.com/subject/${f.id}/`} target="_blank" rel="noopener" style={`--g:${f.grp.c}`} lang="zh-CN">
+      <li data-genres={f.g} data-reveal-child>
+        <a class="poster" data-tilt="10" href={`https://movie.douban.com/subject/${f.id}/`} target="_blank" rel="noopener" style={`--g:${f.grp.c}`} lang="zh-CN">
           <span class="p-year">{f.y}</span>
           <span class="p-title">{f.title}</span>
           <span class="p-meta">{f.series && <b><T t={t.series} /></b>}{f.g.split('/').slice(0, 2).join(' · ')}</span>
@@ -60,6 +60,13 @@ const t = {
         const gs = li.dataset.genres!.split('/');
         li.hidden = keys.length > 0 && !gs.some((g) => keys.includes(g));
       });
+      // The posters that stay deal themselves back in, one after another.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        tiles.filter((li) => !li.hidden).forEach((li, i) => {
+          li.animate([{ opacity: 0, transform: 'translateY(16px) scale(.94)' }, { opacity: 1, transform: 'none' }],
+            { duration: 450, delay: Math.min(i, 24) * 22, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+        });
+      }
     }));
   });
 </script>
@@ -85,14 +92,15 @@ const t = {
       radial-gradient(120% 70% at 100% 0%, rgb(255 255 255 / .16), transparent 60%),
       linear-gradient(170deg, var(--g), color-mix(in srgb, var(--g) 55%, #000));
     box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 10px 20px -14px rgb(0 0 0 / .55);
-    transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s;
+    transition: translate .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s;
   }
   .poster::after { content: ''; position: absolute; inset: 6px; border: 1px solid rgb(255 255 255 / .18); border-radius: 4px; pointer-events: none; }
-  .poster:hover { color: #fff; transform: translateY(-4px) rotate(-1deg); box-shadow: 0 2px 4px rgb(0 0 0 / .14), 0 18px 30px -16px rgb(0 0 0 / .6); }
+  .poster:hover { color: #fff; translate: 0 -5px; box-shadow: 0 2px 4px rgb(0 0 0 / .14), 0 18px 30px -16px rgb(0 0 0 / .6); }
   .p-year { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; opacity: .75; font-variant-numeric: tabular-nums; }
   .p-title { font-size: 18px; font-weight: 750; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
   .p-meta { font-size: 11px; opacity: .78; line-height: 1.4; }
   .p-meta b { display: inline-block; margin-right: 5px; padding: 0 5px; border-radius: 3px; background: rgb(255 255 255 / .22); font-weight: 600; }
   @media (max-width: 520px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; } .p-title { font-size: 14.5px; } }
   @media (prefers-reduced-motion: reduce) { .poster { transition: none; } }
+  .wall[data-reveal].pre.in li { animation-delay: calc(min(var(--i, 0), 30) * 28ms); }
 </style>

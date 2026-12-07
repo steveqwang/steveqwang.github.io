@@ -30,7 +30,7 @@ const bookTitle = (t: string) => t.replace(/[《》]/g, '');
           const Cover = i.data.link ? 'a' : 'div';
           return (
             <li class="book">
-              <Cover class="cover" href={i.data.link} target={i.data.link ? '_blank' : undefined} rel={i.data.link ? 'noopener' : undefined}>
+              <Cover class="cover" data-tilt="9" href={i.data.link} target={i.data.link ? '_blank' : undefined} rel={i.data.link ? 'noopener' : undefined}>
                 <span class="ttl" lang="zh-CN">{i.data.cover ?? bookTitle(i.data.title)}</span>
                 <span class="rule" aria-hidden="true"></span>
               </Cover>
@@ -54,7 +54,7 @@ const bookTitle = (t: string) => t.replace(/[《》]/g, '');
           const Thumb = i.data.link ? 'a' : 'div';
           return (
             <li class:list={['clip', i.data.kind]}>
-              <Thumb class="thumb" href={i.data.link} target={i.data.link ? '_blank' : undefined} rel={i.data.link ? 'noopener' : undefined} aria-hidden="true" tabindex="-1">
+              <Thumb class="thumb" data-tilt="5" href={i.data.link} target={i.data.link ? '_blank' : undefined} rel={i.data.link ? 'noopener' : undefined} aria-hidden="true" tabindex="-1">
                 {i.data.kind === 'video' || i.data.kind === 'podcast'
                   ? <span class="play"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></svg></span>
                   : <span class="lines"><i></i><i></i><i></i></span>}
@@ -93,9 +93,9 @@ const bookTitle = (t: string) => t.replace(/[《》]/g, '');
     background: linear-gradient(90deg, rgb(0 0 0 / .22) 0 6px, rgb(255 255 255 / .12) 6px 8px, transparent 8px 45%, rgb(0 0 0 / .08)), var(--c);
     color: #fff; text-decoration: none; text-align: center;
     box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 8px 18px -10px rgb(0 0 0 / .45);
-    transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s;
+    transition: translate .25s cubic-bezier(.2,.7,.2,1), rotate .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s;
   }
-  a.cover:hover { color: #fff; transform: translateY(-3px) rotate(-1.5deg); box-shadow: 0 2px 4px rgb(0 0 0 / .14), 0 16px 26px -12px rgb(0 0 0 / .5); }
+  a.cover:hover { color: #fff; translate: 0 -4px; rotate: -1.5deg; box-shadow: 0 2px 4px rgb(0 0 0 / .14), 0 16px 26px -12px rgb(0 0 0 / .5); }
   .ttl { font-size: 16px; line-height: 1.35; font-weight: 700; letter-spacing: .02em; text-wrap: balance; overflow-wrap: anywhere; }
   .rule { width: 18px; height: 2px; border-radius: 2px; background: rgb(255 255 255 / .55); }
   :global([data-theme='dark']) .cover { background-color: color-mix(in srgb, var(--c) 78%, #000); }
@@ -105,9 +105,9 @@ const bookTitle = (t: string) => t.replace(/[《》]/g, '');
   .thumb {
     position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10;
     border-radius: 12px; overflow: hidden; text-decoration: none; padding: 12px;
-    transition: transform .25s cubic-bezier(.2,.7,.2,1);
+    transition: translate .25s cubic-bezier(.2,.7,.2,1);
   }
-  a.thumb:hover { transform: translateY(-2px); }
+  a.thumb:hover { translate: 0 -2px; }
   .word { font-size: 20px; font-weight: 750; letter-spacing: -.01em; line-height: 1.2; text-align: center; word-break: keep-all; }
   .video .thumb, .podcast .thumb {
     color: #fff;

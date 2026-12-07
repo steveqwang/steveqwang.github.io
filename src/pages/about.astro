@@ -28,16 +28,16 @@ const more = T_('Details', '详情');
       <div class="ab-label"><p><T t={education.label} /></p></div>
       <div>
         {/* Oldest first, as a route: each hop between schools carries its reason. */}
-        <ol class="route">
+        <ol class="route" data-reveal>
           {[...education.schools].reverse().map((e, i) => (
             <>
               {i > 0 && (
-                <li class="hop" aria-hidden={e.via ? undefined : 'true'}>
+                <li data-reveal-child class="hop" aria-hidden={e.via ? undefined : 'true'}>
                   <span class="hop-line"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M1 1l6 4-6 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                   {e.via && <span class="hop-t"><T t={e.via} /></span>}
                 </li>
               )}
-              <li class:list={['stop', { last: i === education.schools.length - 1 }]}>
+              <li data-reveal-child class:list={['stop', { last: i === education.schools.length - 1 }]}>
                 <span class="y">{e.y}</span>
                 <b>{typeof e.s === 'string' ? e.s : <T t={e.s} />}</b>
                 <span class="d"><T t={e.d} /></span>
@@ -53,9 +53,9 @@ const more = T_('Details', '详情');
     <section class="ab-sec" id="experience">
       <div class="ab-label"><p><T t={experience.label} /></p></div>
       <div>
-        <ol class="jobs">
+        <ol class="jobs" data-reveal>
           {experience.jobs.map((j, i) => (
-            <li class:list={['job', { next: i === 0 && j.bullets.length === 0 }]}>
+            <li class:list={['job', { next: i === 0 && j.bullets.length === 0 }]} data-reveal-child>
               <div class="job-line">
                 <h3 class="job-org">{j.org}</h3>
                 <span class="job-meta"><T t={j.meta} /></span>

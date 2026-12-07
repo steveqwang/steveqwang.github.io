@@ -19,6 +19,30 @@ if (header) {
   onScroll();
 }
 
+// ── Nav pill: glides between links on hover ──
+const nav = document.querySelector<HTMLElement>('.nav');
+const pill = nav?.querySelector<HTMLElement>('.nav-pill');
+if (nav && pill && fine) {
+  let shown = false;
+  nav.querySelectorAll<HTMLAnchorElement>('a').forEach((a) => a.addEventListener('pointerenter', () => {
+    if (!shown) pill.style.transition = 'opacity .25s';     // first hover: appear in place, don't slide in
+    pill.style.width = `${a.offsetWidth}px`;
+    pill.style.transform = `translateX(${a.offsetLeft}px)`;
+    pill.style.opacity = '1';
+    if (!shown) { void pill.offsetWidth; pill.style.transition = ''; shown = true; }
+  }));
+  nav.addEventListener('pointerleave', () => { pill.style.opacity = '0'; shown = false; });
+}
+
+// ── Glow: cards inside [data-glow] light their border near the pointer ──
+document.querySelectorAll<HTMLElement>('[data-glow]').forEach((box) => {
+  if (!fine || still) return;
+  box.addEventListener('pointermove', (e) => {
+    box.style.setProperty('--gx', `${e.clientX}px`);
+    box.style.setProperty('--gy', `${e.clientY}px`);
+  }, { passive: true });
+});
+
 // ── Tilt ──
 if (!still && fine) {
   document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {

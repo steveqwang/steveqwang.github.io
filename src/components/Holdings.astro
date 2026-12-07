@@ -30,9 +30,9 @@ const label = (a: (typeof accounts)[number]) =>
 ---
 <div class="hold">
   <p class="as-of"><T t={t.asOf} /> {holdings.asOf}</p>
-  <div class="accts">
+  <div class="accts" data-reveal>
     {accounts.map((a, k) => (
-      <section class:list={['acct', { lead: k === 0, empty: a.ps.length === 0 }]}>
+      <section class:list={['acct', { lead: k === 0, empty: a.ps.length === 0 }]} data-reveal-child>
         <div class="head">
           <h3><T t={a.name} /></h3>
           {a.ps.length > 0 && <span class="count"><T t={t.stocks(a.ps.length)} /></span>}
@@ -41,7 +41,7 @@ const label = (a: (typeof accounts)[number]) =>
         <div class="big">
           {a.ps.length === 0
             ? <span class="num"><T t={t.flat} /></span>
-            : <><span class="num">{pct(a.invested)}</span><span class="lbl"><T t={t.invested} /></span></>}
+            : <><span class="num"><span data-count={Number.isInteger(a.invested) ? a.invested : undefined}>{Number.isInteger(a.invested) ? a.invested : a.invested.toFixed(1)}</span>%</span><span class="lbl"><T t={t.invested} /></span></>}
           {a.margin > 0 && <span class="badge margin"><T t={t.margin} /> {pct(a.margin)}</span>}
           {a.ps.length > 0 && a.cash > 0 && <span class="badge"><T t={t.cash} /> {pct(a.cash)}</span>}
         </div>
@@ -120,6 +120,11 @@ const label = (a: (typeof accounts)[number]) =>
   .alloc { position: relative; margin-top: 18px; }
   .segs { display: flex; gap: 2px; height: 16px; border-radius: 6px; overflow: hidden; background: var(--line); }
   .segs span { transition: opacity .15s, filter .15s; }
+  /* First sight: the bar sweeps in from the left, the margin hatch after it. */
+  .accts.pre .segs { clip-path: inset(0 100% 0 0 round 6px); }
+  .accts.pre.in .segs { clip-path: inset(0 0 0 0 round 6px); transition: clip-path 1.3s cubic-bezier(.6,0,.2,1) calc(var(--i, 0) * 120ms + .15s); }
+  .accts.pre .lev, .accts.pre .line { opacity: 0; }
+  .accts.pre.in .lev, .accts.pre.in .line { opacity: 1; transition: opacity .5s 1.3s; }
   .segs .cash { background: var(--line); }
   .empty .segs { background: transparent; border: 1.5px dashed var(--line); }
   .lev {

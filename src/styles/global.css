@@ -77,11 +77,15 @@ p { margin: 0; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
 .brand:hover { color: var(--fg); }
 .mark { display: block; width: 20px; height: 20px; color: var(--acc); flex: none; }
-.nav { display: flex; gap: 22px; margin-left: auto; font-size: 15px; }
+.nav { position: relative; display: flex; gap: 2px; margin-left: auto; font-size: 15px; }
+.nav a { position: relative; z-index: 1; padding: 4px 10px; border-radius: 8px; }
+/* A soft pill that glides to whichever link the pointer is on (moved by src/scripts/fx.ts). */
+.nav-pill { position: absolute; top: 0; left: 0; height: 100%; border-radius: 8px; background: var(--chip); opacity: 0; pointer-events: none;
+  transition: transform .35s cubic-bezier(.3,.7,.1,1), width .35s cubic-bezier(.3,.7,.1,1), opacity .25s; }
 .nav a { text-decoration: none; color: var(--mut); }
 .nav a:hover { color: var(--fg); }
 .nav a[aria-current='page'] { color: var(--fg); text-decoration: underline; text-decoration-color: var(--acc); text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
-.tools { display: flex; gap: 2px; }
+.tools { display: flex; gap: 2px; margin-left: 16px; }
 .tool {
   display: inline-grid; place-items: center; height: 32px; min-width: 32px; padding: 0 8px;
   border: 0; border-radius: 8px; background: transparent; color: var(--mut);
@@ -102,6 +106,9 @@ p { margin: 0; }
     border-bottom: 1px solid var(--line);
   }
   .nav::-webkit-scrollbar { display: none; }
+  .nav a { padding: 4px 0; }
+  .nav-pill { display: none; }
+  .tools { margin-left: auto; }
 }
 
 /* ── Shared bits ── */
@@ -190,9 +197,9 @@ a.proj:hover .pc-glyph { transform: rotate(0deg) scale(1.08); }
 .proj-cover + .proj-top { margin-top: 0; }
 .proj p { color: var(--mut); font-size: 14.5px; line-height: 1.6; margin-top: 10px; }
 .proj .chips { margin-top: auto; padding-top: 16px; }
-a.proj { transition: border-color .15s, transform .2s; }
-a.proj:hover { transform: translateY(-2px); }
-@media (prefers-reduced-motion: reduce) { a.proj:hover { transform: none; } }
+a.proj { transition: border-color .15s, translate .25s; }
+a.proj:hover { translate: 0 -3px; }
+@media (prefers-reduced-motion: reduce) { a.proj:hover { translate: none; } }
 
 .demo-head { padding: 56px 0 28px; max-width: 760px; }
 .demo-head h1 { font-size: clamp(28px, 3.8vw, 38px); font-weight: 650; letter-spacing: -.03em; }
@@ -435,6 +442,17 @@ a.proj:hover { transform: translateY(-2px); }
 [data-reveal].pre.in:has([data-reveal-child]) { animation: none; }
 [data-reveal].pre.in [data-reveal-child] { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+
+/* Reading progress on posts: a thin bar under the header, driven by the scroll itself. */
+.read-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .read-progress {
+    display: block; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 30;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--c, var(--acc)) 60%, transparent), var(--c, var(--acc)));
+    transform-origin: left; animation: read-progress linear both; animation-timeline: scroll(root);
+  }
+  @keyframes read-progress { from { transform: scaleX(0); } }
+}
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
