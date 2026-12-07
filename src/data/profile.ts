@@ -95,19 +95,31 @@ export const skills = {
   label: T('Skills', '技能'),
   heading: T('Toolbox', '技术栈'),
   groups: [
-    { g: T('AI & Agents', 'AI 与 Agent'), s: ['AI Agents', 'Model Context Protocol (MCP)', 'LLM Tool / Function Calling', 'Agent Orchestration', 'Human-in-the-Loop', 'RAG', 'LangChain', 'Agent Evaluation', 'Claude Code'] },
-    { g: T('Languages', '编程语言'), s: ['Python', 'Java', 'Go', 'C++', 'SQL', 'TypeScript / Node.js'] },
-    { g: T('Backend & Infra', '后端与基础设施'), s: ['Microservices', 'REST / OpenAPI', 'Spring Boot', 'asyncio', 'Kafka', 'Kubernetes', 'Docker', 'Redis', 'Elasticsearch'] },
-    { g: T('Data & Frontend', '数据与前端'), s: ['MySQL', 'PostgreSQL', 'Hive / Presto', 'Vue.js', 'Android'] },
+    { g: T('AI', 'AI'), s: [T('Agent systems', 'Agent 系统'), T('MCP & tool calling', 'MCP 与工具调用'), T('Human approval in the loop', '人工审批与安全'), 'RAG', T('Agent evaluation', 'Agent 评测'), 'Claude Code'] },
+    { g: T('Computer science', '计算机技术'), s: ['Python', 'Java', 'Go', T('Backend & microservices', '后端与微服务'), T('Distributed systems', '分布式系统'), T('Databases', '数据库'), 'Docker / Kubernetes'] },
+  ],
+  // Off the clock. Keep these to things that are true; no made-up levels or certificates.
+  lifeLabel: T('Off the clock', '生活里'),
+  life: [
+    { t: T('Driving', '开车'), b: T('Happy behind the wheel; the road itself is half the fun.', '喜欢开车，路上本身就是乐趣的一半。') },
+    { t: T('Cooking', '下厨'), b: T('A good meal from scratch, shared with friends.', '从零做一顿好吃的，叫上朋友一起吃。') },
+    { t: T('English', '英语'), b: T('Five years of study and work in the US; it’s a working language.', '在美国读书、工作了五年，是日常工作语言。') },
+    { t: T('Diving', '潜水'), b: T('Another world under the water, and no phone.', '水下是另一个世界，而且没有手机。') },
+    { t: T('Football', '踢足球'), b: T('Teamwork, running, and a bit of competition.', '配合、奔跑，还有一点胜负欲。') },
+    { t: T('Films', '看电影'), b: T('More than 1,100 films and shows logged on Douban.', '豆瓣上标记过一千一百多部电影和剧。') },
   ],
 };
+
 
 export const education = {
   label: T('Education', '教育背景'),
   heading: T('Education', '教育'),
   schools: [
     { s: 'Carnegie Mellon University', d: T('M.S., Electrical and Computer Engineering', '电子与计算机工程 硕士'), y: '2020 – 2022', p: 'Pittsburgh, PA' },
-    { s: 'The Ohio State University', d: T('B.S., Computer Science', '计算机科学 学士'), y: '2017 – 2020', p: 'Columbus, OH' },
+    { s: 'The Ohio State University', d: T('B.S., Computer Science', '计算机科学 学士'), y: '2017 – 2020', p: 'Columbus, OH',
+      note: T('Transferred in as a sophomore.', '大二转学入读。') },
+    { s: T('Harbin Institute of Technology', '哈尔滨工业大学'), d: T('Energy and Power Engineering', '能源与动力工程'), y: '2015 – 2017', p: T('Harbin', '哈尔滨'),
+      note: T('A year and a half here, then a transfer to Ohio State and a switch to computer science.', '在这里读了一年半，大二转学去俄亥俄州立，也从能动转到了计算机。') },
   ],
   languages: T('Languages: English (full professional) · Mandarin (native)', '语言：英语（专业工作水平）· 中文（母语）'),
 };
@@ -120,21 +132,9 @@ export const life = {
     { k: 'compound', t: T('Compounding', '复利'), href: '/blog/essays/principles/',
       b: T('My notes live in one Notion workspace I call “Compounding”. One half, Outer, builds capital: work, side ventures, investing. The other half, Inner, builds me: principles, reading, tech, and life.',
            '我所有的笔记都放在一个叫「复利」的 Notion 空间里。一半叫 Outer，积累资本：工作、创业、投资；一半叫 Inner，积累自己：原则、阅读、技术和生活。') },
-    { k: 'invest', t: T('Investing', '投资'), href: '/invest/',
-      b: T('Mostly China A-shares, read through the industry cycle. I keep core, tactical and watch positions apart, and write a review after the market closes.',
-           '主要做 A 股，从产业周期看机会。核心仓、战术仓、观察仓分开管理，收盘后写复盘。') },
     { k: 'read', t: T('Reading', '阅读'), href: '/life/#books',
       b: T('Howard Marks on cycles and risk, William O’Neil on discipline, Taleb and Naval on how to live with uncertainty.',
            '马克斯讲周期和风险，欧奈尔讲纪律，塔勒布和纳瓦尔讲怎么和不确定性相处。') },
-    { k: 'travel', t: T('Travel', '旅行'), href: '/life/#travel',
-      b: T('Tokyo twice, Seoul, Hong Kong and Macau, Istanbul and Cappadocia, and five countries of Western Europe in one trip. Next year: the UK, the US and Switzerland.',
-           '去过两次东京，还有首尔、港澳、伊斯坦布尔和卡帕多奇亚，以及一趟连走五国的西欧。明年计划英国、美国和瑞士。') },
-  ],
-  // Smaller things, one line each.
-  items: [
-    { i: '🍳', t: T('Cooking', '下厨'), b: T('Making good food from scratch and sharing it with friends.', '从零做出一顿好吃的，和朋友一起分享。') },
-    { i: '⚽', t: T('Football', '踢足球'), b: T('Teamwork, energy, and a bit of competition.', '团队配合、活力，还有一点竞技的乐趣。') },
-    { i: '🚗', t: T('Driving', '开车'), b: T('Enjoying the open road.', '享受在路上的自在。') },
   ],
 };
 
@@ -148,7 +148,7 @@ export const personLd = {
   '@context': 'https://schema.org', '@type': 'Person', name: 'Yu (Steve) Wang', alternateName: '王宇',
   jobTitle: 'Senior Software Engineer', email: 'mailto:steveqwang@outlook.com',
   address: { '@type': 'PostalAddress', addressLocality: 'Beijing', addressCountry: 'CN' },
-  alumniOf: ['Carnegie Mellon University', 'The Ohio State University'],
+  alumniOf: ['Carnegie Mellon University', 'The Ohio State University', 'Harbin Institute of Technology'],
   sameAs: ['https://www.linkedin.com/in/yuwang-steve/', 'https://github.com/steveqwang'], url: 'https://steveqwang.github.io/',
 };
 

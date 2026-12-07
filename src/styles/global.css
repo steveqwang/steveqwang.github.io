@@ -228,6 +228,7 @@ a.proj:hover { transform: translateY(-2px); }
 .skill-row h3 { font-size: 17px; font-weight: 600; }
 .skill-row .chips { margin-top: 0; }
 .skill-row .chip { color: var(--fg); }
+.skill-row .chip span { color: inherit; margin-left: 0; }
 @media (max-width: 720px) { .skill-row { grid-template-columns: 1fr; gap: 10px; } }
 
 .edu { display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; padding: 18px 0; border-top: 1px solid var(--line); }

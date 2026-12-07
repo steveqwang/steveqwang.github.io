@@ -28,7 +28,7 @@ const more = T_('Details', '详情');
       <div class="ab-label"><p><T t={education.label} /></p></div>
       <div>
         {education.schools.map((e) => (
-          <div class="edu"><b>{e.s}</b><span class="y">{e.y}</span><span class="d"><T t={e.d} /></span><span class="p">{e.p}</span></div>
+          <div class="edu"><b>{typeof e.s === 'string' ? e.s : <T t={e.s} />}</b><span class="y">{e.y}</span><span class="d"><T t={e.d} /></span><span class="p">{typeof e.p === 'string' ? e.p : <T t={e.p} />}</span>{e.note && <span class="edu-note"><T t={e.note} /></span>}</div>
         ))}
         <p class="ab-small"><T t={education.languages} /></p>
       </div>
@@ -68,9 +68,6 @@ const more = T_('Details', '详情');
             <a class="card" href={c.href}><h3><T t={c.t} /></h3><p><T t={c.b} /></p></a>
           ))}
         </div>
-        <ul class="life-list">
-          {life.items.map((x) => <li><span aria-hidden="true">{x.i}</span> <b><T t={x.t} /></b> <T t={x.b} /></li>)}
-        </ul>
       </div>
     </section>
 
@@ -78,8 +75,11 @@ const more = T_('Details', '详情');
       <div class="ab-label"><p><T t={skills.label} /></p></div>
       <div class="skill-rows">
         {skills.groups.map((g) => (
-          <div class="skill-row"><h3><T t={g.g} /></h3><div class="chips">{g.s.map((s) => <span class="chip">{s}</span>)}</div></div>
+          <div class="skill-row"><h3><T t={g.g} /></h3><div class="chips">{g.s.map((s) => <span class="chip">{typeof s === 'string' ? s : <T t={s} />}</span>)}</div></div>
         ))}
+        <div class="skill-row"><h3><T t={skills.lifeLabel} /></h3>
+          <ul class="hobbies">{skills.life.map((h) => <li><b><T t={h.t} /></b><span><T t={h.b} /></span></li>)}</ul>
+        </div>
       </div>
     </section>
 
@@ -124,7 +124,11 @@ const more = T_('Details', '详情');
   .card h3 { font-size: 17px; font-weight: 650; }
   .card p { margin-top: 6px; font-size: 15px; line-height: 1.65; color: var(--mut); }
   @media (max-width: 720px) { .cards { grid-template-columns: minmax(0, 1fr); } }
-  .life-list { margin-top: 24px !important; }
-  .life-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; max-width: 760px; color: var(--mut); }
-  .life-list b { color: var(--fg); font-weight: 600; margin-right: 6px; }
+  .edu .edu-note { grid-column: 1 / -1; margin-top: 6px; font-size: 14.5px; color: var(--faint); }
+  .hobbies { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .hobbies li { padding: 14px 16px; border-radius: 10px; background: var(--chip); }
+  .hobbies b { display: block; font-size: 15.5px; font-weight: 650; }
+  .hobbies span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.6; color: var(--mut); }
+  @media (max-width: 900px) { .hobbies { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .hobbies { grid-template-columns: 1fr; } }
 </style>
