@@ -2,12 +2,19 @@
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
 import { ui } from '../i18n/ui';
+import HeroGem from '../components/HeroGem.astro';
 ---
 <Base title="404">
   <div class="wrap nf">
+    <div class="nf-gem"><HeroGem /></div>
     <p class="code">404</p>
     <h1><T t={ui.notFound.title} /></h1>
     <p><T t={ui.notFound.body} /></p>
     <a class="btn" href="/"><T t={ui.notFound.home} /></a>
   </div>
 </Base>
+
+<style>
+  /* The garnet from the home page, so a wrong turn still has something to play with. */
+  .nf-gem { width: 220px; margin: 0 0 -8px -24px; }
+</style>

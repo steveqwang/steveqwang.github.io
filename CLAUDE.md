@@ -243,6 +243,20 @@ The older pages (`/blog/`, `/projects/`, `/library/`, `/travel/`) still exist so
 `src/data/films.ts`: only titles rated five stars in the owner's Notion film log, with the Douban id.
 Shown on /life/ as a poster wall with genre filters. Add or remove a line to change it.
 
+## Motion and interaction
+
+All effects respect "reduce motion" in the visitor's system settings (they switch off).
+- Page changes animate with the browser's View Transitions (`@view-transition` in `global.css`);
+  a home door morphs into its area hero because both carry the same `view-transition-name`.
+- `src/scripts/fx.ts` (loaded on every page) adds opt-in effects by attribute:
+  `data-tilt` (leans to the pointer, with a sheen), `data-count` (number counts up),
+  `data-reveal` / `data-reveal-child` (rises in when first seen), `data-pills` (the pressed
+  outline slides between toggle buttons), `data-glow` (card borders light up near the pointer).
+  It also frosts the header on scroll and slides the hover pill in the nav.
+- `HeroGem.astro`: the 3D garnet on the home and 404 pages (drag to spin, click for sparks).
+- `HeroArt.astro`: the live drawing in each area hero (token grid / walking chart / route).
+- The theme button reveals the new theme in a circle (script in `layouts/Base.astro`).
+
 ## Travel photos
 
 Up to three per trip, listed under `photos:` in the trip file and stored in `public/images/travel/<trip>/`.
