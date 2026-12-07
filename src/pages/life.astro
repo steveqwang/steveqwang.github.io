@@ -1,35 +1,36 @@
 ---
 // Life: essays, the travel log and the life bookshelf.
-import Base from '../layouts/Base.astro';
+import AreaPage from '../components/AreaPage.astro';
 import T from '../components/T.astro';
 import Stream from '../components/Stream.astro';
 import TripLog from '../components/TripLog.astro';
 import Shelf from '../components/Shelf.astro';
 import { ui } from '../i18n/ui';
-import { getPosts } from '../utils/content';
+import { areaColor } from '../data/areas';
+import { getPosts, getLibrary, getTrips } from '../utils/content';
 import { fromPost } from '../utils/stream';
 const a = ui.areas.life;
 const essays = await getPosts('essays');
+const nTrips = (await getTrips()).length;
+const nBooks = (await getLibrary()).filter((b) => b.data.shelf === 'life').length;
 ---
-<Base title="Life" description={a.intro.en}>
-  <div class="wrap area" style="--c:#97500a">
-    <header class="page-head">
-      <h1><T t={a.title} /></h1>
-      <p class="intro"><T t={a.intro} /></p>
-    </header>
-    {essays.length > 0 && (
-      <section class="area-sec narrow" id="essays">
-        <h2><T t={a.essays} /></h2>
-        <Stream entries={essays.map(fromPost)} filters={false} />
-      </section>
-    )}
-    <section class="area-sec" id="travel">
-      <h2><T t={a.travel} /></h2>
-      <TripLog />
+<AreaPage title={a.title} intro={a.intro} color={areaColor.life} sections={[
+  ...(essays.length ? [{ id: 'essays', t: a.essays, n: essays.length }] : []),
+  { id: 'travel', t: a.travel, n: nTrips },
+  { id: 'books', t: a.shelf, n: nBooks },
+]}>
+  {essays.length > 0 && (
+    <section class="area-sec narrow" id="essays">
+      <h2><T t={a.essays} /></h2>
+      <Stream entries={essays.map(fromPost)} filters={false} />
     </section>
-    <section class="area-sec" id="books">
-      <h2><T t={a.shelf} /></h2>
-      <Shelf id="life" heading={false} />
-    </section>
-  </div>
-</Base>
+  )}
+  <section class="area-sec" id="travel">
+    <h2><T t={a.travel} /></h2>
+    <TripLog />
+  </section>
+  <section class="area-sec" id="books">
+    <h2><T t={a.shelf} /></h2>
+    <Shelf id="life" heading={false} />
+  </section>
+</AreaPage>

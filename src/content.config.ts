@@ -93,6 +93,8 @@ const travel = defineCollection({
     status: z.enum(['visited', 'planned']).default('visited'),
     places: z.array(z.string()).default([]),
     summary: z.string().optional(),
+    // Up to three photos, served from public/images/travel/ (EXIF stripped). alt describes the scene.
+    photos: z.array(z.object({ src: z.string(), alt: z.string() })).max(3).default([]),
     draft: z.boolean().default(false),
   }),
 });

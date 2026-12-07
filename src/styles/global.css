@@ -18,7 +18,7 @@
   --serif: var(--sans);    /* legacy name used by inner pages; one family site-wide */
   --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Code', Menlo, Consolas, monospace;
 
-  --wide: 1040px;
+  --wide: 1200px;
   --read: 680px;
   --pad: 24px;
   color-scheme: light;
@@ -326,11 +326,30 @@ a.proj:hover { transform: translateY(-2px); }
 }
 
 /* ── Area pages (/tech/, /invest/, /life/) ── */
+.area { padding-bottom: 88px; }
 .area .page-head h1 { display: flex; align-items: center; gap: 14px; }
 .area .page-head h1::before { content: ''; width: 14px; height: 14px; border-radius: 4px; background: var(--c); }
-.area-sec { margin-top: 56px; }
-.area-sec.narrow { max-width: 760px; }
-.area-sec > h2 { font-size: 18px; font-weight: 650; letter-spacing: -.01em; margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.area-body { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 56px; align-items: start; }
+.area-toc { position: sticky; top: 96px; }
+.area-toc ol { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--line); }
+.area-toc a {
+  display: flex; justify-content: space-between; gap: 8px; margin-left: -2px; padding: 7px 0 7px 16px;
+  border-left: 2px solid transparent; font-size: 14.5px; color: var(--mut); text-decoration: none;
+}
+.area-toc a:hover { color: var(--fg); }
+.area-toc a[aria-current] { color: var(--fg); font-weight: 600; border-left-color: var(--c); }
+.area-toc .n { color: var(--faint); font-weight: 400; font-variant-numeric: tabular-nums; }
+.area-main { min-width: 0; }
+.area-sec { scroll-margin-top: 88px; }
+.area-sec + .area-sec { margin-top: 64px; }
+.area-sec.narrow > :not(h2) { max-width: 800px; }
+.area-sec > h2 { font-size: 19px; font-weight: 650; letter-spacing: -.01em; margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .area-sec > h2 .n { font-weight: 400; color: var(--faint); font-size: 15px; margin-left: 4px; }
 .area-note { color: var(--mut); }
-.area { padding-bottom: 72px; }
+@media (max-width: 900px) {
+  .area-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .area-toc { position: sticky; top: 0; z-index: 5; margin: 0 calc(-1 * var(--pad)) 24px; padding: 0 var(--pad); background: var(--bg); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .area-toc ol { display: flex; gap: 20px; border: 0; }
+  .area-toc a { margin: 0; padding: 12px 0 10px; border-left: 0; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .area-toc a[aria-current] { border-bottom-color: var(--c); }
+}

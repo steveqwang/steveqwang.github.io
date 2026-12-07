@@ -1,0 +1,75 @@
+---
+// The portfolio: one stacked bar of the allocation (by role, cash last), then
+// one row per position. Data lives in src/data/holdings.ts.
+import T from './T.astro';
+import { holdings, roles, type Role } from '../data/holdings';
+import { T as T_ } from '../data/profile';
+
+const ps = [...holdings.positions].sort((a, b) => b.weight - a.weight);
+const order: Role[] = ['core', 'tactical', 'watch'];
+const invested = ps.reduce((s, p) => s + p.weight, 0);
+const cash = Math.max(0, 100 - invested);
+const byRole = order.map((r) => ({ r, w: ps.filter((p) => p.role === r).reduce((s, p) => s + p.weight, 0) })).filter((x) => x.w > 0);
+const pct = (n: number) => `${n.toFixed(n < 10 ? 1 : 0)}%`;
+const mkt = { A: 'A股', HK: '港股', US: '美股' } as const;
+const t = {
+  asOf: T_('As of', '截至'), cash: T_('Cash', '现金'), name: T_('Holding', '标的'), role: T_('Role', '仓位类型'),
+  weight: T_('Weight', '仓位'), thesis: T_('Why I hold it', '持有逻辑'),
+  empty: T_('The current snapshot is being prepared.', '最新持仓快照整理中。'),
+  note: T_('Weights only, as a share of the whole account. This is a record of what I hold, not advice.', '只公开仓位比例（占总账户），不公开金额。这是我的持仓记录，不构成投资建议。'),
+};
+---
+<div class="hold">
+  {ps.length === 0 ? <p class="area-note"><T t={t.empty} /></p> : (
+    <>
+      <p class="as-of"><T t={t.asOf} /> {holdings.asOf}</p>
+      <div class="bar" role="img" aria-label={byRole.map((x) => `${roles[x.r].t.en} ${pct(x.w)}`).join(', ') + `, cash ${pct(cash)}`}>
+        {byRole.map((x) => <span style={`flex:${x.w};background:${roles[x.r].color}`}></span>)}
+        {cash > 0 && <span class="cash" style={`flex:${cash}`}></span>}
+      </div>
+      <ul class="legend">
+        {byRole.map((x) => <li><i style={`background:${roles[x.r].color}`}></i><T t={roles[x.r].t} /> <b>{pct(x.w)}</b></li>)}
+        {cash > 0 && <li><i class="cash"></i><T t={t.cash} /> <b>{pct(cash)}</b></li>}
+      </ul>
+      <table>
+        <thead><tr><th><T t={t.name} /></th><th><T t={t.role} /></th><th class="num"><T t={t.weight} /></th><th class="why"><T t={t.thesis} /></th></tr></thead>
+        <tbody>
+          {ps.map((p) => (
+            <tr>
+              <td><b>{p.name}</b><span class="code">{p.code} · {mkt[p.market]}</span></td>
+              <td><span class="role" style={`--r:${roles[p.role].color}`}><T t={roles[p.role].t} /></span></td>
+              <td class="num"><span class="w">{pct(p.weight)}</span><span class="wbar"><span style={`width:${p.weight}%;background:${roles[p.role].color}`}></span></span></td>
+              <td class="why">{p.thesis}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  )}
+  <p class="disclaimer"><T t={t.note} /></p>
+</div>
+
+<style>
+  .as-of { font-size: 14px; color: var(--faint); margin-bottom: 12px; }
+  .bar { display: flex; height: 14px; border-radius: 99px; overflow: hidden; gap: 2px; }
+  .bar .cash, .legend i.cash { background: var(--line); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; padding: 0; margin: 12px 0 28px; font-size: 14px; color: var(--mut); }
+  .legend li { display: flex; align-items: center; gap: 7px; }
+  .legend i { width: 9px; height: 9px; border-radius: 3px; }
+  .legend b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-size: 13px; font-weight: 500; color: var(--faint); padding: 0 12px 10px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td b { display: block; font-weight: 600; }
+  .code { display: block; margin-top: 2px; font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .role { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 13px; white-space: nowrap; color: var(--r); background: color-mix(in srgb, var(--r) 12%, transparent); }
+  .num { width: 120px; }
+  .w { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .wbar { display: block; height: 4px; margin-top: 7px; border-radius: 99px; background: var(--chip); overflow: hidden; }
+  .wbar span { display: block; height: 100%; }
+  .why { color: var(--mut); line-height: 1.6; }
+  .disclaimer { margin-top: 16px; font-size: 13.5px; color: var(--faint); }
+  @media (max-width: 640px) {
+    th.why, td.why { display: none; }
+  }
+</style>

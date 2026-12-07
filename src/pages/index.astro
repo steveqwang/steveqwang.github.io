@@ -8,6 +8,7 @@ import Glyph from '../components/Glyph.astro';
 import Stream from '../components/Stream.astro';
 import { site, links, home, now, personLd, T as T_, type Bi } from '../data/profile';
 import { ui } from '../i18n/ui';
+import { areaColor } from '../data/areas';
 import { getPosts, getProjects, getLibrary, getTrips } from '../utils/content';
 import { fromPost, fromProject, mapEntries, newestFirst } from '../utils/stream';
 
@@ -30,17 +31,17 @@ const strip = (s: string) => s.replace(/^《(.+?)》.*$/, '《$1》');   // book
 type Door = { href: string; color: string; glyph: string; title: Bi; intro: Bi; items: (string | Bi)[]; stats: Bi[] };
 const doors: Door[] = [
   {
-    href: '/tech/', color: '#3d3bb8', glyph: 'tokens', title: ui.areas.tech.title, intro: ui.areas.tech.intro,
+    href: '/tech/', color: areaColor.tech, glyph: 'tokens', title: ui.areas.tech.title, intro: ui.areas.tech.intro,
     items: projects.slice(0, 3).map((p) => (p.data.titleEn ? T_(p.data.titleEn, p.data.title) : p.data.title)),
     stats: [n(projects.length, 'project', 'projects', '个项目'), n(techPosts.length, 'post', 'posts', '篇文章'), n(maps.length, 'learning map', 'learning maps', '张学习地图')],
   },
   {
-    href: '/invest/', color: '#0e6b67', glyph: 'bars', title: ui.areas.invest.title, intro: ui.areas.invest.intro,
+    href: '/invest/', color: areaColor.invest, glyph: 'bars', title: ui.areas.invest.title, intro: ui.areas.invest.intro,
     items: investBooks.slice(0, 3).map((b) => strip(b.data.title)),
     stats: [n(investBooks.length, 'book note', 'book notes', '本读书笔记'), ...(investPosts.length ? [n(investPosts.length, 'post', 'posts', '篇文章')] : [])],
   },
   {
-    href: '/life/', color: '#97500a', glyph: 'route', title: ui.areas.life.title, intro: ui.areas.life.intro,
+    href: '/life/', color: areaColor.life, glyph: 'route', title: ui.areas.life.title, intro: ui.areas.life.intro,
     items: trips.slice(0, 3).map((t) => t.data.title),
     stats: [n(places.length, 'place visited', 'places visited', '个去过的地方'), n(essays.length, 'essay', 'essays', '篇随笔')],
   },

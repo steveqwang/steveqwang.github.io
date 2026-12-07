@@ -15,6 +15,16 @@ const more = T_('Details', '详情');
       </div>
     </section>
 
+    <section class="ab-sec" id="education">
+      <div class="ab-label"><p><T t={education.label} /></p></div>
+      <div>
+        {education.schools.map((e) => (
+          <div class="edu"><b>{e.s}</b><span class="y">{e.y}</span><span class="d"><T t={e.d} /></span><span class="p">{e.p}</span></div>
+        ))}
+        <p class="ab-small"><T t={education.languages} /></p>
+      </div>
+    </section>
+
     <section class="ab-sec" id="experience">
       <div class="ab-label"><p><T t={experience.label} /></p></div>
       <div>
@@ -40,6 +50,21 @@ const more = T_('Details', '详情');
       </div>
     </section>
 
+    <section class="ab-sec" id="life">
+      <div class="ab-label"><p><T t={life.label} /></p></div>
+      <div>
+        <h2 class="sec-title"><T t={life.heading} /></h2>
+        <div class="cards">
+          {life.cards.map((c) => (
+            <a class="card" href={c.href}><h3><T t={c.t} /></h3><p><T t={c.b} /></p></a>
+          ))}
+        </div>
+        <ul class="life-list">
+          {life.items.map((x) => <li><span aria-hidden="true">{x.i}</span> <b><T t={x.t} /></b> <T t={x.b} /></li>)}
+        </ul>
+      </div>
+    </section>
+
     <section class="ab-sec" id="skills">
       <div class="ab-label"><p><T t={skills.label} /></p></div>
       <div class="skill-rows">
@@ -49,22 +74,7 @@ const more = T_('Details', '详情');
       </div>
     </section>
 
-    <section class="ab-sec" id="education">
-      <div class="ab-label"><p><T t={education.label} /></p></div>
-      <div>
-        {education.schools.map((e) => (
-          <div class="edu"><b>{e.s}</b><span class="y">{e.y}</span><span class="d"><T t={e.d} /></span><span class="p">{e.p}</span></div>
-        ))}
-        <p class="ab-small"><T t={education.languages} /></p>
-      </div>
-    </section>
 
-    <section class="ab-sec" id="life">
-      <div class="ab-label"><p><T t={life.label} /></p></div>
-      <ul class="life-list">
-        {life.items.map((x) => <li><span aria-hidden="true">{x.i}</span> <b><T t={x.t} /></b> <T t={x.b} /></li>)}
-      </ul>
-    </section>
   </div>
 </Base>
 
@@ -86,6 +96,13 @@ const more = T_('Details', '详情');
   summary:hover { color: var(--acc); }
   details[open] summary { margin-bottom: 4px; }
   .ab-small { margin-top: 14px; font-size: 15px; color: var(--mut); }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 860px; }
+  .card { display: block; padding: 20px 22px; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; transition: border-color .15s; }
+  .card:hover { border-color: var(--faint); }
+  .card h3 { font-size: 17px; font-weight: 650; }
+  .card p { margin-top: 6px; font-size: 15px; line-height: 1.65; color: var(--mut); }
+  @media (max-width: 720px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+  .life-list { margin-top: 24px !important; }
   .life-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; max-width: 760px; color: var(--mut); }
   .life-list b { color: var(--fg); font-weight: 600; margin-right: 6px; }
 </style>

@@ -103,12 +103,27 @@ export const education = {
 
 export const life = {
   label: T('Beyond work', '工作之外'),
-  heading: T('Life outside the terminal', '代码之外的生活'),
+  heading: T('How I live and think', '工作之外，我在意什么'),
+  // Each card may link to the part of the site where it lives.
+  cards: [
+    { k: 'compound', t: T('Compounding', '复利'), href: '/blog/essays/principles/',
+      b: T('My notes live in one Notion workspace I call “Compounding”. One half, Outer, builds capital: work, side ventures, investing. The other half, Inner, builds me: principles, reading, tech, and life.',
+           '我所有的笔记都放在一个叫「复利」的 Notion 空间里。一半叫 Outer，积累资本：工作、创业、投资；一半叫 Inner，积累自己：原则、阅读、技术和生活。') },
+    { k: 'invest', t: T('Investing', '投资'), href: '/invest/',
+      b: T('Mostly China A-shares, read through the industry cycle. I keep core, tactical and watch positions apart, and write a review after the market closes.',
+           '主要做 A 股，从产业周期看机会。核心仓、战术仓、观察仓分开管理，收盘后写复盘。') },
+    { k: 'read', t: T('Reading', '阅读'), href: '/life/#books',
+      b: T('Howard Marks on cycles and risk, William O’Neil on discipline, Taleb and Naval on how to live with uncertainty.',
+           '马克斯讲周期和风险，欧奈尔讲纪律，塔勒布和纳瓦尔讲怎么和不确定性相处。') },
+    { k: 'travel', t: T('Travel', '旅行'), href: '/life/#travel',
+      b: T('Tokyo twice, Seoul, Hong Kong and Macau, Istanbul and Cappadocia, and five countries of Western Europe in one trip. Next year: the UK, the US and Switzerland.',
+           '去过两次东京，还有首尔、港澳、伊斯坦布尔和卡帕多奇亚，以及一趟连走五国的西欧。明年计划英国、美国和瑞士。') },
+  ],
+  // Smaller things, one line each.
   items: [
-    { i: '✈️', t: T('Travel', '旅行'), b: T('Exploring new cities and cultures. It keeps me curious and open-minded.', '探索新的城市和文化，让我保持好奇、心态开放。') },
     { i: '🍳', t: T('Cooking', '下厨'), b: T('Making good food from scratch and sharing it with friends.', '从零做出一顿好吃的，和朋友一起分享。') },
-    { i: '🚗', t: T('Driving', '开车'), b: T('Enjoying the open road and a good drive.', '享受在路上、自在驾驶的感觉。') },
-    { i: '⚽', t: T('Football', '踢足球'), b: T('Playing soccer for teamwork, energy, and a bit of competition.', '踢球带来团队配合、活力，还有一点竞技的乐趣。') },
+    { i: '⚽', t: T('Football', '踢足球'), b: T('Teamwork, energy, and a bit of competition.', '团队配合、活力，还有一点竞技的乐趣。') },
+    { i: '🚗', t: T('Driving', '开车'), b: T('Enjoying the open road.', '享受在路上的自在。') },
   ],
 };
 

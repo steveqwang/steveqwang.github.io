@@ -48,7 +48,8 @@ export const ui = {
     },
     invest: {
       title: T('Investing', '投资'),
-      intro: T('What I read about markets, the methods I use, and what I observe.', '关于市场：读过的书、用的方法、看到的现象。'),
+      intro: T('What I hold, the methods behind it, and the books that shaped them.', '我持有什么、背后的方法，以及塑造这些方法的书。'),
+      holdings: T('Portfolio', '持仓'),
       writing: T('Writing', '文章'),
       noWriting: T('No investing posts yet. My book notes are below.', '投资文章还在准备，下面先是读书笔记。'),
       shelf: T('Book notes', '读书笔记'),

@@ -1,0 +1,44 @@
+---
+// Shell for an area page (/tech/, /invest/, /life/): heading, then a sticky
+// table of contents on the left and the sections on the right. Each section
+// in the slot is a <section class="area-sec" id="…"> matching one TOC entry.
+import Base from '../layouts/Base.astro';
+import T from './T.astro';
+import { ui } from '../i18n/ui';
+import type { Bi } from '../data/profile';
+
+interface Props { title: Bi; intro: Bi; color: string; sections: { id: string; t: Bi; n?: number }[] }
+const { title, intro, color, sections } = Astro.props;
+---
+<Base title={title.en} description={intro.en}>
+  <div class="wrap area" style={`--c:${color}`}>
+    <header class="page-head">
+      <h1><T t={title} /></h1>
+      <p class="intro"><T t={intro} /></p>
+    </header>
+    <div class="area-body">
+      <nav class="area-toc" aria-label={ui.toc.en}>
+        <ol>
+          {sections.map((s) => (
+            <li><a href={`#${s.id}`}><T t={s.t} />{s.n !== undefined && <span class="n">{s.n}</span>}</a></li>
+          ))}
+        </ol>
+      </nav>
+      <div class="area-main"><slot /></div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Highlight the section being read.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.area-toc a')];
+  const secs = links.map((a) => document.getElementById(a.hash.slice(1))).filter(Boolean) as HTMLElement[];
+  const update = () => {
+    let cur = secs[0];
+    for (const s of secs) if (s.getBoundingClientRect().top < 140) cur = s;
+    if (innerHeight + scrollY >= document.body.scrollHeight - 4) cur = secs[secs.length - 1];
+    links.forEach((a) => a.toggleAttribute('aria-current', a.hash === `#${cur?.id}`));
+  };
+  addEventListener('scroll', update, { passive: true });
+  update();
+</script>
