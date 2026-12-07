@@ -364,6 +364,12 @@ a.proj:hover { translate: 0 -3px; }
   border-radius: 24px; background: var(--c); color: #fff;
 }
 [data-theme='dark'] .area-hero { background: color-mix(in srgb, var(--c) 80%, #000); }
+/* A soft light under the pointer (position set by HeroArt.astro). */
+.area-hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none; opacity: 0; transition: opacity .5s;
+  background: radial-gradient(600px circle at var(--hx, 50%) var(--hy, 50%), rgb(255 255 255 / .14), transparent 60%);
+}
+.area-hero.lit::before { opacity: 1; }
 .area-hero h1 { font-size: clamp(40px, 6vw, 64px); font-weight: 700; letter-spacing: -.035em; line-height: 1; }
 .area-hero .intro { margin-top: 14px; max-width: 34em; font-size: 17px; line-height: 1.6; color: rgb(255 255 255 / .85); }
 .area-hero .hero-glyph {

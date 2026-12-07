@@ -33,13 +33,13 @@ const legs = [...trips].reverse().map((t) => ({
   stops: [...new Map(t.data.places.map((p) => places[p]).filter(Boolean).map((p) => [p.pin, p])).values()],
 })).filter((l) => l.stops.length);
 
-const pins = new Map<string, { x: number; y: number; planned: boolean; when: string[]; href: string }>();
+const pins = new Map<string, { x: number; y: number; planned: boolean; when: string[]; href: string; trips: string[] }>();
 const been = new Set<string>(), plan = new Set<string>();
 for (const l of legs) for (const s of l.stops) {
   (l.planned ? plan : been).add(s.country);
   const p = pins.get(s.pin);
-  if (p) { p.when.push(l.when); p.planned &&= l.planned; }
-  else { const [x, y] = xy(s.lon, s.lat); pins.set(s.pin, { x, y, planned: l.planned, when: [l.when], href: `#trip-${l.id}` }); }
+  if (p) { p.when.push(l.when); p.trips.push(l.id); p.planned &&= l.planned; }
+  else { const [x, y] = xy(s.lon, s.lat); pins.set(s.pin, { x, y, planned: l.planned, when: [l.when], href: `#trip-${l.id}`, trips: [l.id] }); }
 }
 for (const c of been) plan.delete(c);
 been.delete('156'); // home country: not shaded, the Beijing marker stands for it
@@ -57,7 +57,7 @@ const h = xy(home.lon, home.lat);
 const routes = legs.map((l) => {
   const pts = l.stops.map((s) => xy(s.lon, s.lat));
   const d = [arc(h, pts[0]), ...pts.slice(1).map((p, i) => arc(pts[i], p))].filter(Boolean);
-  return { planned: l.planned, d };
+  return { id: l.id, planned: l.planned, d };
 });
 
 const nBeen = [...pins.values()].filter((p) => !p.planned).length;
@@ -82,14 +82,14 @@ const fmt = (s: number) => s.toFixed(1);
       ))}
     </g>
     <g class="routes">
-      {routes.map((r) => r.d.map((d) => <path d={d} pathLength="1" class:list={['route', { planned: r.planned }]} />))}
+      {routes.map((r) => r.d.map((d) => <path d={d} pathLength="1" data-trip={r.id} class:list={['route', { planned: r.planned }]} />))}
     </g>
     <g class="home-pin" transform={`translate(${fmt(h[0])} ${fmt(h[1])})`}>
       <rect x="-4.5" y="-4.5" width="9" height="9" rx="2" transform="rotate(45)" />
       <text y="-10">北京</text>
     </g>
     {[...pins].map(([name, p]) => (
-      <a href={p.href} class:list={['pin', { planned: p.planned }]} transform={`translate(${fmt(p.x)} ${fmt(p.y)})`}>
+      <a href={p.href} data-trips={p.trips.join(' ')} class:list={['pin', { planned: p.planned }]} transform={`translate(${fmt(p.x)} ${fmt(p.y)})`}>
         <title>{`${name} · ${p.when.join(', ')}`}</title>
         <circle r="10" class="hit" />
         <circle r="4.2" class="dot" />
@@ -112,6 +112,28 @@ const fmt = (s: number) => s.toFixed(1);
     new IntersectionObserver((es, o) => {
       if (es.some((e) => e.isIntersecting)) { svg.classList.add('go'); o.disconnect(); }
     }, { threshold: 0.15 }).observe(svg);
+  });
+
+  // Map ↔ list: pointing at a trip in the list lights its pins and routes on the
+  // map (the rest fade); pointing at a pin lights its trips in the list.
+  document.querySelectorAll<SVGElement>('.tmap svg').forEach((svg) => {
+    const pins = [...svg.querySelectorAll<SVGAElement>('.pin')];
+    const routes = [...svg.querySelectorAll<SVGPathElement>('.route')];
+    const items = [...document.querySelectorAll<HTMLElement>('[id^="trip-"]')];
+    const light = (ids: string[] | null) => {
+      svg.classList.toggle('focus', !!ids);
+      pins.forEach((p) => p.classList.toggle('lit', !!ids && p.dataset.trips!.split(' ').some((t) => ids.includes(t))));
+      routes.forEach((r) => r.classList.toggle('lit', !!ids && ids.includes(r.dataset.trip!)));
+      items.forEach((li) => li.classList.toggle('lit', !!ids && ids.includes(li.id.slice(5))));
+    };
+    items.forEach((li) => {
+      li.addEventListener('pointerenter', () => light([li.id.slice(5)]));
+      li.addEventListener('pointerleave', () => light(null));
+    });
+    pins.forEach((p) => {
+      p.addEventListener('pointerenter', () => light(p.dataset.trips!.split(' ')));
+      p.addEventListener('pointerleave', () => light(null));
+    });
   });
 </script>
 
@@ -145,6 +167,13 @@ const fmt = (s: number) => s.toFixed(1);
   .pin:hover .dot, .pin:focus-visible .dot { r: 6; }
   .pin:focus-visible { outline: none; }
 
+  /* Focus from the list or a pin: the rest of the map steps back. */
+  .route, .pin .dot { transition: opacity .25s, stroke-width .25s, r .2s; }
+  .focus .route:not(.lit) { opacity: .15; }
+  .focus .pin:not(.lit) { opacity: .35; }
+  .route.lit { stroke-width: 2.6; opacity: 1; }
+  .pin.lit .dot { r: 6.5; }
+  .pin.lit .tip { opacity: 1; }
   figcaption { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 10px; font-size: 13.5px; color: var(--mut); }
   figcaption span { display: inline-flex; align-items: center; gap: 7px; }
   figcaption i { width: 10px; height: 10px; border-radius: 50%; }

@@ -56,8 +56,14 @@ const BARS = 26;
       const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
       return { x: p.x, y: p.y };
     };
-    hero.addEventListener('pointermove', (e) => { ptr = toSvg(e); });
-    hero.addEventListener('pointerleave', () => { ptr = null; });
+    hero.addEventListener('pointermove', (e) => {
+      ptr = toSvg(e);
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty('--hx', `${e.clientX - r.left}px`);
+      hero.style.setProperty('--hy', `${e.clientY - r.top}px`);
+      hero.classList.add('lit');
+    });
+    hero.addEventListener('pointerleave', () => { ptr = null; hero.classList.remove('lit'); });
 
     // ── tokens ──
     if (art.classList.contains('art-tokens')) {
