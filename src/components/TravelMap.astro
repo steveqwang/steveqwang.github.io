@@ -1,0 +1,155 @@
+---
+// A world map of the trips in src/content/travel/: countries visited are shaded,
+// each place gets a pin (solid = been, hollow = planned), and an arc runs from
+// home (Beijing) to every trip; a multi-stop trip is joined stop to stop.
+// Drawn at build time with d3-geo, so the page ships plain SVG and no map library.
+// Pin positions come from src/data/places.ts.
+import { geoNaturalEarth1, geoPath } from 'd3-geo';
+import { feature } from 'topojson-client';
+import world from 'world-atlas/countries-110m.json';
+import T from './T.astro';
+import { places, home } from '../data/places';
+import { T as T_ } from '../data/profile';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { trips: CollectionEntry<'travel'>[] }
+const { trips } = Astro.props;
+
+const W = 1000;
+const proj = geoNaturalEarth1().rotate([-15, 0]);
+proj.fitWidth(W, { type: 'Sphere' } as any);
+const top = proj([15, 72])![1], bottom = proj([15, -2])![1];
+const H = bottom - top;
+const path = geoPath(proj);
+const xy = (lon: number, lat: number) => { const [x, y] = proj([lon, lat])!; return [x, y - top] as const; };
+
+const countries = (feature(world as any, (world as any).objects.countries) as any).features
+  .filter((f: any) => f.id !== '010'); // no Antarctica
+const ym = (d: Date) => `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+
+// Each trip's stops, in the order written.
+const legs = [...trips].reverse().map((t) => ({
+  id: t.id, planned: t.data.status === 'planned', when: ym(t.data.month),
+  stops: [...new Map(t.data.places.map((p) => places[p]).filter(Boolean).map((p) => [p.pin, p])).values()],
+})).filter((l) => l.stops.length);
+
+const pins = new Map<string, { x: number; y: number; planned: boolean; when: string[]; href: string }>();
+const been = new Set<string>(), plan = new Set<string>();
+for (const l of legs) for (const s of l.stops) {
+  (l.planned ? plan : been).add(s.country);
+  const p = pins.get(s.pin);
+  if (p) { p.when.push(l.when); p.planned &&= l.planned; }
+  else { const [x, y] = xy(s.lon, s.lat); pins.set(s.pin, { x, y, planned: l.planned, when: [l.when], href: `#trip-${l.id}` }); }
+}
+for (const c of been) plan.delete(c);
+been.delete('156'); // home country: not shaded, the Beijing marker stands for it
+
+// A gentle arc that bows up (north) between two points.
+const arc = (a: readonly [number, number], b: readonly [number, number]) => {
+  const [x1, y1] = a, [x2, y2] = b, dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
+  if (d < 1) return '';
+  const k = Math.min(0.32, 18 / d + 0.18);
+  let nx = -dy / d, ny = dx / d;
+  if (ny > 0) { nx = -nx; ny = -ny; }
+  return `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${((x1 + x2) / 2 + nx * d * k).toFixed(1)} ${((y1 + y2) / 2 + ny * d * k).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+};
+const h = xy(home.lon, home.lat);
+const routes = legs.map((l) => {
+  const pts = l.stops.map((s) => xy(s.lon, s.lat));
+  const d = [arc(h, pts[0]), ...pts.slice(1).map((p, i) => arc(pts[i], p))].filter(Boolean);
+  return { planned: l.planned, d };
+});
+
+const nBeen = [...pins.values()].filter((p) => !p.planned).length;
+const nPlan = pins.size - nBeen;
+const t = {
+  home: T_('Home: Beijing', '家：北京'),
+  been: T_(`Been (${nBeen} places)`, `去过（${nBeen} 处）`),
+  plan: T_(`Planned (${nPlan})`, `计划中（${nPlan} 处）`),
+};
+const fmt = (s: number) => s.toFixed(1);
+---
+<figure class="tmap">
+  <svg viewBox={`0 0 ${W} ${fmt(H)}`} role="img" aria-label={`Travel map: ${[...pins.keys()].join(', ')}`}>
+    <defs>
+      <pattern id="tm-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="5" height="5" class="land-fill" /><line x1="0" y1="0" x2="0" y2="5" class="hatch" />
+      </pattern>
+    </defs>
+    <g transform={`translate(0 ${fmt(-top)})`}>
+      {countries.map((f: any) => (
+        <path d={path(f) ?? ''} class:list={['land', { been: been.has(f.id), plan: plan.has(f.id) }]} />
+      ))}
+    </g>
+    <g class="routes">
+      {routes.map((r) => r.d.map((d) => <path d={d} pathLength="1" class:list={['route', { planned: r.planned }]} />))}
+    </g>
+    <g class="home-pin" transform={`translate(${fmt(h[0])} ${fmt(h[1])})`}>
+      <rect x="-4.5" y="-4.5" width="9" height="9" rx="2" transform="rotate(45)" />
+      <text y="-10">北京</text>
+    </g>
+    {[...pins].map(([name, p]) => (
+      <a href={p.href} class:list={['pin', { planned: p.planned }]} transform={`translate(${fmt(p.x)} ${fmt(p.y)})`}>
+        <title>{`${name} · ${p.when.join(', ')}`}</title>
+        <circle r="10" class="hit" />
+        <circle r="4.2" class="dot" />
+        <g class="tip"><text y="-11">{name}</text><text y="-11" class="when" dy="-15">{p.when.join(' / ')}</text></g>
+      </a>
+    ))}
+  </svg>
+  <figcaption>
+    <span><i class="k-home"></i><T t={t.home} /></span>
+    <span><i class="k-been"></i><T t={t.been} /></span>
+    {nPlan > 0 && <span><i class="k-plan"></i><T t={t.plan} /></span>}
+  </figcaption>
+</figure>
+
+<script>
+  // Draw the routes once, the first time the map scrolls into view.
+  document.querySelectorAll<SVGElement>('.tmap svg').forEach((svg) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    svg.classList.add('pre');
+    new IntersectionObserver((es, o) => {
+      if (es.some((e) => e.isIntersecting)) { svg.classList.add('go'); o.disconnect(); }
+    }, { threshold: 0.15 }).observe(svg);
+  });
+</script>
+
+<style>
+  .tmap { --m: var(--c, #2b7a4b); margin: 0 0 56px; padding: 18px 18px 14px; border-radius: 20px; border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--m) 4%, var(--bg)); }
+  svg { display: block; width: 100%; height: auto; overflow: hidden; }
+  .land, .land-fill { fill: color-mix(in srgb, var(--fg) 9%, var(--bg)); }
+  .land { stroke: var(--bg); stroke-width: .6; }
+  .land.been { fill: color-mix(in srgb, var(--m) 55%, var(--bg)); }
+  .land.plan { fill: url(#tm-hatch); }
+  .hatch { stroke: color-mix(in srgb, var(--m) 60%, var(--bg)); stroke-width: 2; }
+
+  .route { fill: none; stroke: var(--m); stroke-width: 1.6; stroke-linecap: round; opacity: .85; }
+  .route.planned { stroke-dasharray: .012 .012; opacity: .7; }
+  .pre .route:not(.planned) { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .pre .route.planned, .pre .pin, .pre .home-pin { opacity: 0; }
+  .go .route:not(.planned) { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s cubic-bezier(.3,.6,.2,1); }
+  .go .route.planned { opacity: .7; transition: opacity .6s 1.2s; }
+  .go .pin, .go .home-pin { opacity: 1; transition: opacity .5s .9s; }
+
+  .home-pin rect { fill: var(--fg); stroke: var(--bg); stroke-width: 2; }
+  .home-pin text, .tip text { font: 600 13px/1 var(--sans); text-anchor: middle; fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+  .pin { cursor: pointer; }
+  .pin .hit { fill: transparent; }
+  .pin .dot { fill: var(--m); stroke: var(--bg); stroke-width: 2; transition: r .15s; }
+  .pin.planned .dot { fill: var(--bg); stroke: var(--m); stroke-width: 2; }
+  .tip { opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .tip .when { font-weight: 450; font-size: 11.5px; fill: var(--mut); }
+  .pin:hover .tip, .pin:focus-visible .tip { opacity: 1; }
+  .pin:hover .dot, .pin:focus-visible .dot { r: 6; }
+  .pin:focus-visible { outline: none; }
+
+  figcaption { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 10px; font-size: 13.5px; color: var(--mut); }
+  figcaption span { display: inline-flex; align-items: center; gap: 7px; }
+  figcaption i { width: 10px; height: 10px; border-radius: 50%; }
+  .k-home { background: var(--fg); border-radius: 2px !important; transform: rotate(45deg); width: 8px !important; height: 8px !important; }
+  .k-been { background: var(--m); }
+  .k-plan { border: 2px solid var(--m); }
+  @media (max-width: 640px) { .tmap { padding: 10px 8px 10px; margin-bottom: 36px; border-radius: 14px; } figcaption { padding: 0 6px; } }
+</style>
