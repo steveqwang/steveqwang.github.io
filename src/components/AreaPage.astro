@@ -29,6 +29,7 @@ const vt = ({ Tech: 'tech', Investing: 'invest', Life: 'life' } as Record<string
     <div class="area-body">
       <nav class="area-toc" aria-label={ui.toc.en}>
         <ol>
+          <span class="toc-mark" aria-hidden="true"></span>
           {sections.map((s) => (
             <li><a href={`#${s.id}`}><T t={s.t} />{s.n !== undefined && <span class="n">{s.n}</span>}</a></li>
           ))}
@@ -48,6 +49,9 @@ const vt = ({ Tech: 'tech', Investing: 'invest', Life: 'life' } as Record<string
     for (const s of secs) if (s.getBoundingClientRect().top < 140) cur = s;
     if (innerHeight + scrollY >= document.body.scrollHeight - 4) cur = secs[secs.length - 1];
     links.forEach((a) => a.toggleAttribute('aria-current', a.hash === `#${cur?.id}`));
+    const on = links.find((a) => a.hash === `#${cur?.id}`);
+    const mk = document.querySelector<HTMLElement>('.area-toc .toc-mark');
+    if (mk && on) { mk.style.transform = `translateY(${on.offsetTop}px)`; mk.style.height = `${on.offsetHeight}px`; mk.style.opacity = '1'; }
   };
   addEventListener('scroll', update, { passive: true });
   update();

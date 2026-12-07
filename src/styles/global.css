@@ -217,7 +217,7 @@ a.proj:hover { translate: 0 -3px; }
 .ab-sec { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 40px; padding: 64px 0; border-top: 1px solid var(--line); }
 .ab-sec:first-child { border-top: 0; padding-top: 72px; }
 .ab-label { font-size: 15px; font-weight: 600; color: var(--acc); padding-top: 6px; }
-.ab-label > * { position: sticky; top: 24px; }
+.ab-label > * { position: sticky; top: 96px; }
 .sec-title { font-size: clamp(22px, 2.8vw, 28px); font-weight: 650; letter-spacing: -.025em; line-height: 1.2; margin: 0 0 28px; max-width: 760px; }
 .about-title { font-size: clamp(28px, 3.6vw, 36px); letter-spacing: -.035em; line-height: 1.1; }
 .about-tagline { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
@@ -382,13 +382,14 @@ a.proj:hover { translate: 0 -3px; }
 }
 .area-body { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 56px; align-items: start; }
 .area-toc { position: sticky; top: 96px; }
-.area-toc ol { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--line); }
+.area-toc ol { position: relative; list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--line); }
+.area-toc .toc-mark { left: -2px; width: 2px; background: var(--c); }
 .area-toc a {
   display: flex; justify-content: space-between; gap: 8px; margin-left: -2px; padding: 7px 0 7px 16px;
   border-left: 2px solid transparent; font-size: 14.5px; color: var(--mut); text-decoration: none;
 }
 .area-toc a:hover { color: var(--fg); }
-.area-toc a[aria-current] { color: var(--fg); font-weight: 600; border-left-color: var(--c); }
+.area-toc a[aria-current] { color: var(--fg); font-weight: 600; }
 .area-toc .n { color: var(--faint); font-weight: 400; font-variant-numeric: tabular-nums; }
 .area-main { min-width: 0; }
 .area-sec { scroll-margin-top: 88px; }
@@ -403,6 +404,7 @@ a.proj:hover { translate: 0 -3px; }
   .area-toc ol { display: flex; gap: 20px; border: 0; }
   .area-toc a { margin: 0; padding: 12px 0 10px; border-left: 0; border-bottom: 2px solid transparent; white-space: nowrap; }
   .area-toc a[aria-current] { border-bottom-color: var(--c); }
+  .area-toc .toc-mark { display: none; }
 }
 
 /* ───────────────────────────────────────────────
