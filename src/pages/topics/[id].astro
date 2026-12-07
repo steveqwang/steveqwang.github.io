@@ -75,20 +75,20 @@ const others = topics.filter((x) => x.id !== t.id);
   .topic { padding-bottom: 40px; }
   .band {
     position: relative; overflow: hidden; isolation: isolate;
-    margin-top: 24px; padding: 120px 40px 40px; border-radius: 22px;
+    margin-top: 24px; padding: 72px 32px 28px; border-radius: 18px;
     background: var(--c); color: #fff;
   }
   :global([data-theme='dark']) .band { background: color-mix(in srgb, var(--c) 78%, #000); }
-  .band h1 { font-size: clamp(44px, 8vw, 88px); line-height: .95; font-weight: 650; letter-spacing: -.04em; }
-  .band p { margin-top: 16px; max-width: 34em; font-size: 18px; line-height: 1.5; color: rgb(255 255 255 / .85); }
-  .band :global(.band-glyph) { position: absolute; top: 28px; right: 32px; width: 150px; height: 150px; z-index: -1; fill: rgb(255 255 255 / .9); stroke: rgb(255 255 255 / .9); opacity: .4; }
+  .band h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.05; font-weight: 650; letter-spacing: -.04em; }
+  .band p { margin-top: 12px; max-width: 34em; font-size: 16px; line-height: 1.5; color: rgb(255 255 255 / .85); }
+  .band :global(.band-glyph) { position: absolute; top: 24px; right: 28px; width: 72px; height: 72px; z-index: -1; fill: rgb(255 255 255 / .9); stroke: rgb(255 255 255 / .9); opacity: .4; }
 
   .block { max-width: var(--read); margin-top: 64px; }
   .bh { display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; }
-  .bh h2 { font-size: 22px; font-weight: 650; letter-spacing: -.015em; }
+  .bh h2 { font-size: 19px; font-weight: 650; letter-spacing: -.015em; }
   .bh h2::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 10px; vertical-align: .08em; }
   .bh time { font-size: 14px; color: var(--faint); }
-  .core { font-size: 20px; line-height: 1.55; font-weight: 500; padding-left: 18px; border-left: 3px solid var(--c); margin-bottom: 8px; }
+  .core { font-size: 17.5px; line-height: 1.55; font-weight: 500; padding-left: 18px; border-left: 3px solid var(--c); margin-bottom: 8px; }
   .map .prose { padding-bottom: 0; }
   .pending { color: var(--mut); padding: 18px 20px; border-radius: 12px; background: color-mix(in srgb, var(--c) 8%, var(--bg)); }
 
@@ -98,9 +98,9 @@ const others = topics.filter((x) => x.id !== t.id);
   .others a:hover { color: var(--fg); background: color-mix(in srgb, var(--c) 14%, var(--chip)); }
 
   @media (max-width: 640px) {
-    .band { margin-top: 8px; padding: 96px 22px 26px; border-radius: 18px; }
+    .band { margin-top: 8px; padding: 64px 20px 22px; border-radius: 14px; }
     .band p { font-size: 16px; }
-    .band :global(.band-glyph) { width: 96px; height: 96px; top: 20px; right: 20px; }
+    .band :global(.band-glyph) { width: 52px; height: 52px; top: 18px; right: 18px; }
     .block { margin-top: 48px; }
   }
 </style>
