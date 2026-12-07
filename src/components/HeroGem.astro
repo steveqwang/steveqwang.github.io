@@ -121,6 +121,9 @@
           drag = { x: e.clientX, y: e.clientY, t: e.timeStamp };
         }
       }, { passive: true });
+      // Scrolling the page gives it a spin.
+      let sy = scrollY;
+      addEventListener('scroll', () => { vy += Math.max(-0.05, Math.min(0.05, (scrollY - sy) * 0.0006)); sy = scrollY; }, { passive: true });
       root.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; root.setPointerCapture(e.pointerId); root.classList.add('grab'); });
       const up = () => { drag = null; root.classList.remove('grab'); };
       root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);

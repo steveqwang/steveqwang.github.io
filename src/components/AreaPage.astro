@@ -5,7 +5,7 @@
 // in the slot is a <section class="area-sec" id="…"> matching one TOC entry.
 import Base from '../layouts/Base.astro';
 import T from './T.astro';
-import Glyph from './Glyph.astro';
+import HeroArt from './HeroArt.astro';
 import { ui } from '../i18n/ui';
 import type { Bi } from '../data/profile';
 
@@ -17,7 +17,7 @@ const vt = ({ Tech: 'tech', Investing: 'invest', Life: 'life' } as Record<string
 <Base title={title.en} description={intro.en}>
   <div class="wrap area" style={`--c:${color}`}>
     <header class="area-hero" style={`view-transition-name: area-${vt}`}>
-      <Glyph kind={glyph} class="hero-glyph" />
+      <HeroArt kind={glyph} />
       <h1 style={`view-transition-name: area-title-${vt}`}><T t={title} /></h1>
       <p class="intro"><T t={intro} /></p>
       <ul class="hero-stats">
@@ -52,15 +52,15 @@ const vt = ({ Tech: 'tech', Investing: 'invest', Life: 'life' } as Record<string
   addEventListener('scroll', update, { passive: true });
   update();
 
-  // The hero's big glyph drifts as the page scrolls.
-  const glyph = document.querySelector<SVGElement>('.area-hero .hero-glyph');
+  // The hero's drawing drifts as the page scrolls.
+  const glyph = document.querySelector<HTMLElement>('.area-hero .hero-art');
   if (glyph && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let raf = 0;
     addEventListener('scroll', () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const y = Math.min(scrollY, 600);
-        glyph.style.transform = `translateY(${y * 0.18}px) rotate(${y * -0.03}deg)`;
+        glyph.style.transform = `translateY(${y * 0.15}px)`;
       });
     }, { passive: true });
   }
