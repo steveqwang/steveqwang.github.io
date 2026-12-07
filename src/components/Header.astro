@@ -7,17 +7,20 @@ const items = [
   { href: '/blog/', t: ui.nav.blog },
   { href: '/projects/', t: ui.nav.projects },
   { href: '/about/', t: ui.nav.about },
-  { href: '/contact/', t: ui.nav.contact },
+  { href: '/contact/', t: ui.nav.contact, extra: true },
 ];
 ---
 <header class="site-header">
   <div class="wrap bar">
-    <a class="brand" href="/"><span class="mark" aria-hidden="true">YW</span><span class="brand-name">{site.name}</span></a>
+    <a class="brand" href="/" aria-label={`${site.name}, home`}>
+      <!-- A cut garnet: the site's mark. -->
+      <svg class="mark" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M6 2h8l4 5-8 11L2 7z"/><path fill="var(--bg)" opacity=".38" d="M6 2l1.6 5H2zM14 2l4 5h-5.6zM7.6 7h4.8L10 18z"/></svg>
+      <span class="brand-name">{site.name}</span>
+    </a>
     <nav class="nav" aria-label="Main">
       {items.map((i) => (
-        <a href={i.href} aria-current={path.startsWith(i.href) ? 'page' : undefined}><T t={i.t} /></a>
+        <a href={i.href} class={i.extra ? 'nav-extra' : undefined} aria-current={path.startsWith(i.href) ? 'page' : undefined}><T t={i.t} /></a>
       ))}
-      <a href={site.resume} target="_blank" rel="noopener" class="nav-resume"><T t={ui.nav.resume} /><span aria-hidden="true"> ↗</span></a>
     </nav>
     <div class="tools">
       <button class="tool" id="lang-toggle" type="button" aria-label="Switch language / 切换语言"><T t={ui.switchLang} /></button>

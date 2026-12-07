@@ -160,3 +160,27 @@ export const personLd = {
   alumniOf: ['Carnegie Mellon University', 'The Ohio State University'],
   sameAs: ['https://www.linkedin.com/in/yuwang-steve/', 'https://github.com/steveqwang'], url: 'https://steveqwang.github.io/',
 };
+
+// ── Home page ──────────────────────────────────────────────
+export const home = {
+  intro: T(
+    'I’m <b>Yu (Steve) Wang</b>, a software engineer working on AI agent systems and the backend platforms beneath them. This site is where I write down what I learn.',
+    '我是<b>王宇（Steve）</b>，软件工程师，做 AI Agent 系统和支撑它们的后端平台。这里记录我学到的东西。',
+  ),
+  background: T(
+    'Previously Cobo, SparkTech (co-founder) and Amazon. M.S. ECE, Carnegie Mellon.',
+    '曾就职于 Cobo、SparkTech（联合创始人）和亚马逊。卡内基梅隆大学电子与计算机工程硕士。',
+  ),
+};
+
+// The /now block: what you're focused on at the moment. Update `updated` when you edit it.
+export const now = {
+  updated: '2026-12',
+  label: T('Now', '近况'),
+  updatedText: T('Updated December 2026', '更新于 2026 年 12 月'),
+  items: [
+    T('Joining Microsoft, on the M365 Storage Fabric team.', '即将加入微软 M365 Storage Fabric 团队。'),
+    T('Building an interactive learning roadmap for Garnet.', '在做一个 Garnet 学习路线的交互页面。'),
+    T('Rebuilding this site as a place for long-term writing.', '把这个网站重建成长期写作的地方。'),
+  ],
+};

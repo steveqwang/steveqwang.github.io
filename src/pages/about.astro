@@ -2,13 +2,16 @@
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
 import SectionLabel from '../components/SectionLabel.astro';
-import { about, experience, work, skills, education, life, aboutNav, personLd } from '../data/profile';
+import { about, experience, work, skills, education, life, aboutNav, personLd, hero, stats } from '../data/profile';
 ---
 <Base title="About" type="profile" jsonLd={personLd}>
   <section class="section" id="about">
     <div class="wrap">
       <SectionLabel n="01" t={about.label} />
       <h1 class="sec-title about-title"><T t={about.heading} /></h1>
+      <p class="about-tagline"><T t={hero.tagline} /></p>
+      <p class="about-lead"><T t={hero.lead} /></p>
+      <div class="stats">{stats.map((x) => <div class="stat"><b>{x.n}</b><span><T t={x.t} /></span></div>)}</div>
       <div class="prose-lg">{about.paragraphs.map((p) => <p><T t={p} html /></p>)}</div>
       <nav class="subnav" aria-label="On this page">{aboutNav.slice(1).map((s) => <a href={`#${s.id}`}>↓ <T t={s.t} /></a>)}</nav>
     </div>
