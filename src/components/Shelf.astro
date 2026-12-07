@@ -1,5 +1,8 @@
 ---
-// One shelf of the Library (life / tech / investing / other), with typographic covers.
+// One shelf of the Library (life / tech / investing / other). Books get a
+// typographic cover with the title on it (so the title isn't repeated beside it);
+// videos and articles get a wide thumbnail with a short word (`cover:`) and keep
+// their full title beside it, since those titles are long.
 // Used by /library/ and by the Tech, Investing and Life pages.
 import { render } from 'astro:content';
 import T from './T.astro';
@@ -10,30 +13,67 @@ import { areaColor } from '../data/areas';
 export const shelfColors = { life: areaColor.life, tech: areaColor.tech, investing: areaColor.invest, other: areaColor.other } as const;
 interface Props { id: keyof typeof shelfColors; heading?: boolean }
 const { id, heading = true } = Astro.props;
-const items = await Promise.all(
+const all = await Promise.all(
   (await getLibrary()).filter((i) => i.data.shelf === id)
     .map(async (i) => ({ i, Body: i.body?.trim() ? (await render(i)).Content : null })),
 );
+const items = all.filter(({ i }) => i.data.kind === 'book');
+const media = all.filter(({ i }) => i.data.kind !== 'book');
+const bookTitle = (t: string) => t.replace(/[《》]/g, '');
 ---
-{items.length > 0 && (
+{all.length > 0 && (
   <section class:list={['shelf', { bare: !heading }]} style={`--c:${shelfColors[id]}`}>
-    {heading && <h2><T t={ui.library.shelves[id]} /> <span class="n">{items.length}</span></h2>}
-    <ul>
-      {items.map(({ i, Body }) => (
-        <li class="book">
-          <div class:list={["cover", { short: !!i.data.cover }]} aria-hidden="true"><span>{i.data.cover ?? i.data.title.replace(/[《》]/g, '')}</span></div>
-          <div class="info">
-            <h3>{i.data.link ? <a href={i.data.link} target="_blank" rel="noopener">{i.data.title}</a> : i.data.title}</h3>
-            <p class="by">
-              {i.data.author && <span>{i.data.author}</span>}
-              <span class="kind"><T t={ui.library.kinds[i.data.kind]} /></span>
-            </p>
-            {i.data.insight && <p class="insight">{i.data.insight}</p>}
-            {Body && <div class="prose small"><Body /></div>}
-          </div>
-        </li>
-      ))}
-    </ul>
+    {heading && <h2><T t={ui.library.shelves[id]} /> <span class="n">{all.length}</span></h2>}
+    {items.length > 0 && (
+      <ul class="books">
+        {items.map(({ i, Body }) => {
+          const Cover = i.data.link ? 'a' : 'div';
+          return (
+            <li class="book">
+              <Cover class="cover" href={i.data.link} target={i.data.link ? '_blank' : undefined} rel={i.data.link ? 'noopener' : undefined}>
+                <span class="ttl" lang="zh-CN">{i.data.cover ?? bookTitle(i.data.title)}</span>
+                <span class="rule" aria-hidden="true"></span>
+              </Cover>
+              <div class="info">
+                <h3 class="sr">{i.data.title}</h3>
+                <p class="by">
+                  {i.data.author && <span>{i.data.author}</span>}
+                  <span class="kind"><T t={ui.library.kinds[i.data.kind]} /></span>
+                </p>
+                {i.data.insight && <p class="insight">{i.data.insight}</p>}
+                {Body && <div class="prose small"><Body /></div>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+    {media.length > 0 && (
+      <ul class="media">
+        {media.map(({ i, Body }) => {
+          const Thumb = i.data.link ? 'a' : 'div';
+          return (
+            <li class:list={['clip', i.data.kind]}>
+              <Thumb class="thumb" href={i.data.link} target={i.data.link ? '_blank' : undefined} rel={i.data.link ? 'noopener' : undefined} aria-hidden="true" tabindex="-1">
+                {i.data.kind === 'video' || i.data.kind === 'podcast'
+                  ? <span class="play"><svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></svg></span>
+                  : <span class="lines"><i></i><i></i><i></i></span>}
+                <span class="word">{i.data.cover ?? i.data.title}</span>
+              </Thumb>
+              <div class="info">
+                <h3>{i.data.link ? <a href={i.data.link} target="_blank" rel="noopener">{i.data.title}</a> : i.data.title}</h3>
+                <p class="by">
+                  {i.data.author && <span>{i.data.author}</span>}
+                  <span class="kind"><T t={ui.library.kinds[i.data.kind]} /></span>
+                </p>
+                {i.data.insight && <p class="insight">{i.data.insight}</p>}
+                {Body && <div class="prose small"><Body /></div>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    )}
   </section>
 )}
 
@@ -41,30 +81,72 @@ const items = await Promise.all(
   .shelf + .shelf { margin-top: 56px; }
   .shelf h2 { font-size: 22px; font-weight: 650; letter-spacing: -.015em; padding-bottom: 14px; border-bottom: 3px solid var(--c); }
   .shelf .n { color: var(--faint); font-weight: 400; font-size: 16px; margin-left: 6px; }
-  .shelf ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
-  .book { display: grid; grid-template-columns: 92px 1fr; gap: 22px; padding: 22px 0; border-bottom: 1px solid var(--line); }
-  /* A typographic "cover": the title set small on the shelf colour. */
+  .books, .media { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+  .books + .media { margin-top: 8px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Books: a cover with the title set in the middle, a spine on the left. */
+  .book { display: grid; grid-template-columns: 96px 1fr; gap: 22px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
   .cover {
-    aspect-ratio: 2 / 3; border-radius: 3px 6px 6px 3px; padding: 10px 8px 10px 9px;
-    background: var(--c); color: #fff; overflow: hidden;
-    box-shadow: inset 4px 0 0 rgb(0 0 0 / .18);
-    font-size: 14px; line-height: 1.35; font-weight: 650; letter-spacing: -.01em;
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    aspect-ratio: 2 / 3; padding: 10px 8px 10px 14px; border-radius: 3px 7px 7px 3px; overflow: hidden;
+    background: linear-gradient(90deg, rgb(0 0 0 / .22) 0 6px, rgb(255 255 255 / .12) 6px 8px, transparent 8px 45%, rgb(0 0 0 / .08)), var(--c);
+    color: #fff; text-decoration: none; text-align: center;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 8px 18px -10px rgb(0 0 0 / .45);
+    transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s;
   }
-  .cover.short { font-size: 17px; line-height: 1.3; }
-  .cover.short span { word-break: keep-all; overflow-wrap: normal; }
-  .cover span { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; padding-left: 3px; }
-  :global([data-theme='dark']) .cover { background: color-mix(in srgb, var(--c) 78%, #000); }
-  .info h3 { font-size: 18px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; }
+  a.cover:hover { color: #fff; transform: translateY(-3px) rotate(-1.5deg); box-shadow: 0 2px 4px rgb(0 0 0 / .14), 0 16px 26px -12px rgb(0 0 0 / .5); }
+  .ttl { font-size: 16px; line-height: 1.35; font-weight: 700; letter-spacing: .02em; text-wrap: balance; overflow-wrap: anywhere; }
+  .rule { width: 18px; height: 2px; border-radius: 2px; background: rgb(255 255 255 / .55); }
+  :global([data-theme='dark']) .cover { background-color: color-mix(in srgb, var(--c) 78%, #000); }
+
+  /* Videos, podcasts, articles: a wide thumbnail with a short word. */
+  .clip { display: grid; grid-template-columns: 176px 1fr; gap: 20px; align-items: start; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .thumb {
+    position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10;
+    border-radius: 12px; overflow: hidden; text-decoration: none; padding: 12px;
+    transition: transform .25s cubic-bezier(.2,.7,.2,1);
+  }
+  a.thumb:hover { transform: translateY(-2px); }
+  .word { font-size: 20px; font-weight: 750; letter-spacing: -.01em; line-height: 1.2; text-align: center; word-break: keep-all; }
+  .video .thumb, .podcast .thumb {
+    color: #fff;
+    background: radial-gradient(120% 90% at 85% 10%, color-mix(in srgb, var(--c) 55%, #fff 0%) 0, transparent 60%),
+                linear-gradient(135deg, color-mix(in srgb, var(--c) 85%, #000), color-mix(in srgb, var(--c) 45%, #000));
+  }
+  a.thumb:hover { color: #fff; }
+  .play {
+    position: absolute; left: 10px; bottom: 10px; display: grid; place-items: center; width: 26px; height: 26px;
+    border-radius: 50%; background: rgb(255 255 255 / .92); color: var(--c);
+  }
+  .play svg { margin-left: 2px; }
+  .article .thumb, .essay .thumb {
+    color: var(--c); background: var(--bg); border: 1px solid var(--line);
+    box-shadow: inset 0 4px 0 var(--c);
+  }
+  .article a.thumb:hover, .essay a.thumb:hover { color: var(--c); }
+  .lines { position: absolute; left: 14px; right: 14px; bottom: 12px; display: grid; gap: 5px; }
+  .lines i { height: 3px; border-radius: 2px; background: var(--line); }
+  .lines i:nth-child(2) { width: 85%; }
+  .lines i:nth-child(3) { width: 55%; }
+  .article .word, .essay .word { margin-bottom: 18px; }
+  :global([data-theme='dark']) .article .thumb { color: color-mix(in srgb, var(--c) 55%, #fff); }
+
+  .info h3 { font-size: 16.5px; font-weight: 600; line-height: 1.4; letter-spacing: -.01em;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .info h3 a { text-decoration: none; }
   .info h3 a:hover { color: var(--c); text-decoration: underline; text-decoration-thickness: 1.5px; }
   :global([data-theme='dark']) .info h3 a:hover { color: var(--acc); }
-  .by { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 14px; color: var(--faint); }
-  .insight { margin-top: 10px; font-size: 15.5px; line-height: 1.65; color: var(--mut); }
+  .by { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13.5px; color: var(--faint); }
+  .clip .by { margin-top: 4px; }
+  .insight { margin-top: 8px; font-size: 15.5px; line-height: 1.7; color: var(--mut); }
   .small { font-size: 15.5px; padding: 0; margin-top: 10px; color: var(--mut); }
   @media (max-width: 760px) {
-    .shelf ul { grid-template-columns: 1fr; }
-    .book { grid-template-columns: 72px 1fr; gap: 16px; }
-    .cover { font-size: 12.5px; padding: 8px 6px 8px 8px; }
-    .cover.short { font-size: 14px; }
+    .books, .media { grid-template-columns: 1fr; }
+    .book { grid-template-columns: 76px 1fr; gap: 16px; }
+    .ttl { font-size: 13.5px; }
+    .clip { grid-template-columns: 128px 1fr; gap: 14px; }
+    .word { font-size: 16px; }
   }
+  @media (prefers-reduced-motion: reduce) { .cover, .thumb { transition: none; } }
 </style>
