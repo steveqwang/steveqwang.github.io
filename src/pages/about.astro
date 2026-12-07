@@ -27,9 +27,25 @@ const more = T_('Details', '详情');
     <section class="ab-sec" id="education">
       <div class="ab-label"><p><T t={education.label} /></p></div>
       <div>
-        {education.schools.map((e) => (
-          <div class="edu"><b>{typeof e.s === 'string' ? e.s : <T t={e.s} />}</b><span class="y">{e.y}</span><span class="d"><T t={e.d} /></span><span class="p">{typeof e.p === 'string' ? e.p : <T t={e.p} />}</span>{e.note && <span class="edu-note"><T t={e.note} /></span>}</div>
-        ))}
+        {/* Oldest first, as a route: each hop between schools carries its reason. */}
+        <ol class="route">
+          {[...education.schools].reverse().map((e, i) => (
+            <>
+              {i > 0 && (
+                <li class="hop" aria-hidden={e.via ? undefined : 'true'}>
+                  <span class="hop-line"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M1 1l6 4-6 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  {e.via && <span class="hop-t"><T t={e.via} /></span>}
+                </li>
+              )}
+              <li class:list={['stop', { last: i === education.schools.length - 1 }]}>
+                <span class="y">{e.y}</span>
+                <b>{typeof e.s === 'string' ? e.s : <T t={e.s} />}</b>
+                <span class="d"><T t={e.d} /></span>
+                <span class="p">{typeof e.p === 'string' ? e.p : <T t={e.p} />}</span>
+              </li>
+            </>
+          ))}
+        </ol>
         <p class="ab-small"><T t={education.languages} /></p>
       </div>
     </section>
@@ -124,7 +140,35 @@ const more = T_('Details', '详情');
   .card h3 { font-size: 17px; font-weight: 650; }
   .card p { margin-top: 6px; font-size: 15px; line-height: 1.65; color: var(--mut); }
   @media (max-width: 720px) { .cards { grid-template-columns: minmax(0, 1fr); } }
-  .edu .edu-note { grid-column: 1 / -1; margin-top: 6px; font-size: 14.5px; color: var(--faint); }
+  /* Education as a route: stop → hop → stop. */
+  .route { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 180px) minmax(0, 1fr) minmax(110px, 180px) minmax(0, 1fr); align-items: start; }
+  .stop { position: relative; padding: 22px 18px 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); }
+  .stop::before { content: ''; position: absolute; top: -6px; left: 18px; width: 10px; height: 10px; border-radius: 50%; background: var(--faint); box-shadow: 0 0 0 4px var(--bg); }
+  .stop.last { border-color: color-mix(in srgb, var(--acc) 45%, var(--line)); }
+  .stop.last::before { background: var(--acc); }
+  .stop .y { display: block; font-size: 13.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .stop b { display: block; margin-top: 6px; font-size: 18px; font-weight: 650; line-height: 1.3; letter-spacing: -.015em; }
+  .stop .d { display: block; margin-top: 6px; font-size: 14.5px; color: var(--mut); line-height: 1.5; }
+  .stop .p { display: block; margin-top: 2px; font-size: 13.5px; color: var(--faint); }
+  .hop { position: relative; align-self: stretch; display: flex; flex-direction: column; align-items: center; padding: 0 6px; }
+  .hop-line { position: relative; width: 100%; height: 22px; display: flex; align-items: center; justify-content: flex-end; color: var(--acc); }
+  .hop-line::before { content: ''; position: absolute; left: 0; right: 4px; top: 50%; border-top: 2px dashed color-mix(in srgb, var(--acc) 55%, var(--line)); }
+  .hop-t { margin-top: 8px; font-size: 13px; line-height: 1.45; text-align: center; text-wrap: balance; word-break: keep-all; color: var(--acc); font-weight: 550; }
+  :global([data-theme='dark']) .hop-t, :global([data-theme='dark']) .hop-line { color: color-mix(in srgb, var(--acc) 60%, #fff); }
+  @media (max-width: 860px) {
+    .route { grid-template-columns: minmax(0, 1fr); }
+    .hop { flex-direction: row; gap: 12px; padding: 8px 0 8px 18px; }
+    .hop-line { width: 22px; height: 40px; transform: rotate(90deg); }
+    .hop-t { margin: 0; text-align: left; }
+  }
+
+  /* Experience as a timeline rail; the job not started yet is a hollow node. */
+  .jobs { position: relative; padding-left: 28px !important; }
+  .jobs::before { content: ''; position: absolute; left: 5px; top: 30px; bottom: 30px; width: 2px; background: var(--line); }
+  .job { position: relative; }
+  .job::before { content: ''; position: absolute; left: -28px; top: 29px; width: 12px; height: 12px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 4px var(--bg); }
+  .job.next::before { background: var(--bg); border: 2px solid var(--acc); width: 8px; height: 8px; }
+  .job + .job { border-top: 1px solid var(--line); }
   .hobbies { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .hobbies li { padding: 14px 16px; border-radius: 10px; background: var(--chip); }
   .hobbies b { display: block; font-size: 15.5px; font-weight: 650; }

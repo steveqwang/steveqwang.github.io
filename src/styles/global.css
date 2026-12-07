@@ -166,8 +166,19 @@ a.proj:hover { border-color: var(--c, var(--acc)); color: var(--fg); }
 .proj-kind { display: inline-flex; align-items: center; gap: 7px; }
 .proj-kind::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--c, var(--acc)); }
 .badge { color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, transparent); border-radius: 99px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
-.proj h3 { font-size: 19px; font-weight: 650; letter-spacing: -.015em; margin: 18px 0 6px; }
-.proj p { color: var(--mut); font-size: 14.5px; line-height: 1.6; }
+.proj h3 { font-size: 19px; font-weight: 650; letter-spacing: -.015em; margin: 14px 0 6px; }
+/* Project cover: the topic's colour and drawing, with the name set large. */
+.proj-cover {
+  position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: flex-end;
+  height: 128px; margin: -22px -24px 18px; padding: 16px 20px; border-radius: 15px 15px 0 0;
+  background: linear-gradient(135deg, var(--c, var(--acc)), color-mix(in srgb, var(--c, var(--acc)) 60%, #000));
+  color: #fff;
+}
+.pc-glyph { position: absolute; right: -14px; top: -14px; width: 130px; height: 130px; z-index: -1; fill: #fff; stroke: #fff; opacity: .2; transform: rotate(-8deg); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+a.proj:hover .pc-glyph { transform: rotate(0deg) scale(1.08); }
+.proj .pc-name { margin: 0; color: #fff; font-size: 24px; font-weight: 750; letter-spacing: -.025em; line-height: 1.1; }
+.proj-cover + .proj-top { margin-top: 0; }
+.proj p { color: var(--mut); font-size: 14.5px; line-height: 1.6; margin-top: 10px; }
 .proj .chips { margin-top: auto; padding-top: 16px; }
 a.proj { transition: border-color .15s, transform .2s; }
 a.proj:hover { transform: translateY(-2px); }

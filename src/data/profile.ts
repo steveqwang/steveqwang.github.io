@@ -115,9 +115,11 @@ export const education = {
   label: T('Education', '教育背景'),
   heading: T('Education', '教育'),
   schools: [
-    { s: 'Carnegie Mellon University', d: T('M.S., Electrical and Computer Engineering', '电子与计算机工程 硕士'), y: '2020 – 2022', p: 'Pittsburgh, PA' },
+    { s: 'Carnegie Mellon University', d: T('M.S., Electrical and Computer Engineering', '电子与计算机工程 硕士'), y: '2020 – 2022', p: 'Pittsburgh, PA',
+      via: T('Grad school', '读研') },
     { s: 'The Ohio State University', d: T('B.S., Computer Science', '计算机科学 学士'), y: '2017 – 2020', p: 'Columbus, OH',
-      note: T('Transferred in as a sophomore.', '大二转学入读。') },
+      note: T('Transferred in as a sophomore.', '大二转学入读。'),
+      via: T('Transfer in sophomore year · energy → CS', '大二转学 能动→计算机') },
     { s: T('Harbin Institute of Technology', '哈尔滨工业大学'), d: T('Energy and Power Engineering', '能源与动力工程'), y: '2015 – 2017', p: T('Harbin', '哈尔滨'),
       note: T('A year and a half here, then a transfer to Ohio State and a switch to computer science.', '在这里读了一年半，大二转学去俄亥俄州立，也从能动转到了计算机。') },
   ],

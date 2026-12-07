@@ -19,7 +19,9 @@ const articles = posts.filter((p) => p.data.format === 'article');
 const notes = posts.filter((p) => p.data.format === 'note');
 const projects = (await getProjects()).filter((p) => p.data.topic === t.id);
 const map = await getTopicMap(t.id);
-const Map = map ? (await render(map)).Content : null;
+const rendered = map ? await render(map) : null;
+const Map = rendered?.Content ?? null;
+const parts = rendered?.headings.filter((h) => h.depth === 2) ?? [];
 const mapLang = map?.data.lang === 'en' ? 'en' : 'zh-CN';
 const others = topics.filter((x) => x.id !== t.id);
 ---
@@ -39,6 +41,9 @@ const others = topics.filter((x) => x.id !== t.id);
       {map && Map ? (
         <div class="map" lang={mapLang}>
           <p class="core">{map.data.coreEn ? <T t={{ en: map.data.coreEn, zh: map.data.core }} /> : map.data.core}</p>
+          {parts.length > 1 && (
+            <ol class="steps">{parts.map((h, i) => <li><a href={`#${h.slug}`}><span class="sn">{i + 1}</span><span class="st">{h.text}</span></a></li>)}</ol>
+          )}
           <div class="prose"><Map /></div>
         </div>
       ) : (
@@ -72,6 +77,20 @@ const others = topics.filter((x) => x.id !== t.id);
 </Base>
 
 <style>
+  /* The map's parts, in reading order, as a stepper that jumps to each. */
+  .steps { list-style: none; padding: 0; margin: 22px 0 28px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); counter-reset: s; }
+  .steps li { position: relative; }
+  .steps li + li::before { content: ''; position: absolute; top: 15px; left: calc(-50% + 22px); right: calc(50% + 22px); height: 2px; background: color-mix(in srgb, var(--c) 35%, var(--line)); }
+  .steps a { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 6px; text-align: center; text-decoration: none; color: var(--mut); }
+  .sn { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c); color: #fff; font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; transition: transform .2s; }
+  .st { font-size: 14px; line-height: 1.4; text-wrap: balance; }
+  .steps a:hover { color: var(--fg); }
+  .steps a:hover .sn { transform: scale(1.12); }
+  @media (max-width: 640px) {
+    .steps { grid-auto-flow: row; gap: 10px; }
+    .steps li + li::before { display: none; }
+    .steps a { flex-direction: row; text-align: left; }
+  }
   .topic { padding-bottom: 40px; }
   .band {
     position: relative; overflow: hidden; isolation: isolate;

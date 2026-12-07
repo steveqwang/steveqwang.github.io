@@ -36,7 +36,7 @@ const monthName = (d: Date) => ({
           {t.data.summary && <p class="sum">{t.data.summary}</p>}
           {t.data.photos.length > 0 && (
             <div class="photos">{t.data.photos.map((ph) => (
-              <a href={ph.src} target="_blank" rel="noopener"><img src={ph.src} alt={ph.alt} loading="lazy" decoding="async" width="510" height="680" /></a>
+              <a href={ph.src} data-lb={t.id} data-alt={ph.alt}><img src={ph.src} alt={ph.alt} loading="lazy" decoding="async" width="510" height="680" /></a>
             ))}</div>
           )}
           {Body && <div class="prose small"><Body /></div>}
@@ -58,7 +58,7 @@ const monthName = (d: Date) => ({
           {t.data.summary && <p class="sum">{t.data.summary}</p>}
           {t.data.photos.length > 0 && (
             <div class="photos">{t.data.photos.map((ph) => (
-              <a href={ph.src} target="_blank" rel="noopener"><img src={ph.src} alt={ph.alt} loading="lazy" decoding="async" width="510" height="680" /></a>
+              <a href={ph.src} data-lb={t.id} data-alt={ph.alt}><img src={ph.src} alt={ph.alt} loading="lazy" decoding="async" width="510" height="680" /></a>
             ))}</div>
           )}
           {Body && <div class="prose small"><Body /></div>}
@@ -69,7 +69,64 @@ const monthName = (d: Date) => ({
 ))}
 </div>
 
+<dialog class="lb" aria-label="Photo">
+  <figure><img alt="" /><figcaption></figcaption></figure>
+  <button type="button" class="lb-x" aria-label="Close">×</button>
+  <button type="button" class="lb-p" aria-label="Previous">‹</button>
+  <button type="button" class="lb-n" aria-label="Next">›</button>
+  <span class="lb-i"></span>
+</dialog>
+
+<script>
+  // Photo viewer: click a trip photo to see it large; ← → (or swipe) moves
+  // within that trip, Esc or a click outside closes. Without JS the link opens the file.
+  const dlg = document.querySelector<HTMLDialogElement>('dialog.lb');
+  if (dlg) {
+    const img = dlg.querySelector('img')!, cap = dlg.querySelector('figcaption')!, idx = dlg.querySelector('.lb-i')!;
+    let set: HTMLAnchorElement[] = [], i = 0;
+    const show = (n: number) => {
+      i = (n + set.length) % set.length;
+      img.src = set[i].href; img.alt = set[i].dataset.alt ?? ''; cap.textContent = set[i].dataset.alt ?? '';
+      idx.textContent = `${i + 1} / ${set.length}`;
+      dlg.classList.toggle('single', set.length < 2);
+    };
+    document.querySelectorAll<HTMLAnchorElement>('a[data-lb]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      set = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lb="${a.dataset.lb}"]`)];
+      show(set.indexOf(a)); dlg.showModal();
+    }));
+    dlg.querySelector('.lb-x')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('.lb-p')!.addEventListener('click', () => show(i - 1));
+    dlg.querySelector('.lb-n')!.addEventListener('click', () => show(i + 1));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(i - 1);
+      if (e.key === 'ArrowRight') show(i + 1);
+    });
+    let x0 = 0;
+    dlg.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    dlg.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); });
+  }
+</script>
+
 <style>
+  .lb { padding: 0; border: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; }
+  .lb::backdrop { background: rgb(10 10 10 / .88); backdrop-filter: blur(6px); }
+  .lb[open] { display: grid; place-items: center; animation: lb-in .2s ease-out; }
+  @keyframes lb-in { from { opacity: 0; transform: scale(.98); } }
+  .lb figure { margin: 0; display: grid; justify-items: center; gap: 12px; }
+  .lb img { max-width: min(92vw, 1100px); max-height: 82vh; width: auto; height: auto; border-radius: 10px; box-shadow: 0 20px 60px rgb(0 0 0 / .5); }
+  .lb figcaption { color: rgb(255 255 255 / .8); font-size: 14.5px; text-align: center; max-width: 40em; }
+  .lb button { position: fixed; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%;
+    background: rgb(255 255 255 / .12); color: #fff; font: 400 26px/1 var(--sans); cursor: pointer; }
+  .lb button:hover { background: rgb(255 255 255 / .24); }
+  .lb-x { top: 20px; right: 20px; }
+  .lb-p { left: 20px; top: 50%; transform: translateY(-50%); }
+  .lb-n { right: 20px; top: 50%; transform: translateY(-50%); }
+  .lb-i { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); color: rgb(255 255 255 / .6); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .lb.single .lb-p, .lb.single .lb-n, .lb.single .lb-i { display: none; }
+  @media (prefers-reduced-motion: reduce) { .lb[open] { animation: none; } }
+
   .year { display: grid; grid-template-columns: 140px 1fr; gap: 24px; margin-top: 48px; max-width: 860px; }
   .year:first-child, :global(.tmap) + .year { margin-top: 0; }
   .trip { scroll-margin-top: 100px; }
@@ -88,7 +145,7 @@ const monthName = (d: Date) => ({
   .places { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .places span { padding: 1px 9px; border-radius: 99px; background: var(--chip); font-size: 14px; }
   .photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; max-width: 620px; }
-  .photos a { display: block; border-radius: 10px; overflow: hidden; background: var(--chip); }
+  .photos a { display: block; cursor: zoom-in; border-radius: 10px; overflow: hidden; background: var(--chip); }
   .photos img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .4s; }
   .photos a:hover img { transform: scale(1.03); }
   @media (prefers-reduced-motion: reduce) { .photos img { transition: none; } }
