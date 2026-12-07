@@ -120,20 +120,20 @@ const contactLinks = [...links, { id: 'resume', label: 'Resume', handle: '', hre
   .tiles h3 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1; font-weight: 650; letter-spacing: -.03em; }
   .tiles p { font-size: 15.5px; line-height: 1.5; color: rgb(255 255 255 / .82); max-width: 30em; }
   .tiles .count { color: #fff; font-weight: 600; }
-  .glyph { position: absolute; top: 22px; right: 22px; width: 96px; height: 96px; z-index: -1; fill: rgb(255 255 255 / .9); stroke: rgb(255 255 255 / .9); opacity: .5; transition: transform .5s cubic-bezier(.2,.7,.2,1), opacity .3s; }
+  .tiles :global(.glyph) { position: absolute; top: 22px; right: 22px; width: 96px; height: 96px; z-index: -1; fill: rgb(255 255 255 / .9); stroke: rgb(255 255 255 / .9); opacity: .5; transition: transform .5s cubic-bezier(.2,.7,.2,1), opacity .3s; }
   .tiles li { transition: transform .2s; }
   .tiles li:hover { transform: translateY(-2px); }
-  .tiles li:hover .glyph { transform: rotate(-8deg) scale(1.06); opacity: .75; }
+  .tiles li:hover :global(.glyph) { transform: rotate(-8deg) scale(1.06); opacity: .75; }
   :global([data-theme='dark']) .tiles li { background: color-mix(in srgb, var(--c) 78%, #000); }
   @media (max-width: 720px) {
     .tiles { grid-template-columns: 1fr; gap: 10px; }
     .tiles li { min-height: 200px; padding: 22px; border-radius: 16px; }
-    .glyph { width: 72px; height: 72px; top: 18px; right: 18px; }
+    .tiles :global(.glyph) { width: 72px; height: 72px; top: 18px; right: 18px; }
   }
-  @media (prefers-reduced-motion: reduce) { .glyph { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .tiles :global(.glyph) { transition: none; } }
 
   .writing ul { list-style: none; padding: 0; margin: 0; }
-  .writing li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .writing li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
   .writing li a { text-decoration: none; font-weight: 500; }
   .writing .meta { color: var(--faint); font-size: 14px; white-space: nowrap; }
 

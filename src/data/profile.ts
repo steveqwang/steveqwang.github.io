@@ -13,7 +13,7 @@ export const site = {
   url: 'https://steveqwang.github.io',
   title: 'Yu (Steve) Wang — AI Agent & Platform Engineer',
   description:
-    'Senior software engineer building AI agent systems and the backend platforms that make them reliable in production. Agent orchestration, MCP, tool calling, human-in-the-loop. Ex-Amazon, CMU ECE. Based in Beijing.',
+    'Software engineer on AI agent systems and the backend platforms beneath them, joining Microsoft M365 Storage Fabric. Notes on LLMs, agents and distributed systems.',
   email: 'steveqwang@outlook.com',
   resume: '/Yu_Steve_Wang_Resume.pdf',
   footer: '© 2026 Yu (Steve) Wang · Beijing',
@@ -130,7 +130,7 @@ export const personLd = {
 export const home = {
   intro: T(
     'I’m <b>Yu (Steve) Wang</b>, a software engineer working on AI agent systems and the backend platforms beneath them. This site is where I write down what I learn.',
-    '我是<b>王宇（Steve）</b>，软件工程师，做 AI Agent 系统和支撑它们的后端平台。这里记录我学到的东西。',
+    '我是<b>王宇</b>，软件工程师，做 AI Agent 系统和支撑它们的后端平台。这里记录我学到的东西。',
   ),
   // "Who am I" rows under the intro sentence.
   facts: [
