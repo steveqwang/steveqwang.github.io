@@ -220,7 +220,7 @@ summary: 一句话总结（可选）
 Only things meant to be public go in this repo: everything here is published.
 Notion pages about salary, offers, background checks, ventures, stock research or health stay out.
 The Investing area (/invest/) holds book notes, methods, market observations and, by the owner's choice,
-the current portfolio (`src/data/holdings.ts`): names, codes, role and weight as % of the account only.
+the current portfolio (`src/data/holdings.ts`): one block per account (A-shares, US, crypto), names, codes and weight as % of that account only.
 Never publish amounts, share counts, account details or screenshots of a brokerage app.
 The "Principles" essay keeps its 家庭与人际关系 section as a heading only, with a note that it is private.
 

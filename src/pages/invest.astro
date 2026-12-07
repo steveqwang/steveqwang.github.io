@@ -15,7 +15,7 @@ const posts = await getPosts('invest');
 const nBooks = (await getLibrary()).filter((b) => b.data.shelf === 'investing').length;
 ---
 <AreaPage title={a.title} intro={a.intro} color={areaColor.invest} sections={[
-  { id: 'portfolio', t: a.holdings, n: holdings.positions.length || undefined },
+  { id: 'portfolio', t: a.holdings, n: holdings.accounts.reduce((s, a) => s + a.positions.length, 0) || undefined },
   { id: 'writing', t: a.writing, n: posts.length },
   { id: 'books', t: a.shelf, n: nBooks },
 ]}>
