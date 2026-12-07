@@ -16,7 +16,7 @@ const current = (i: (typeof items)[number]) => [i.href, ...i.also].some((p) => p
   <div class="wrap bar">
     <a class="brand" href="/" aria-label={`${site.name}, home`}>
       <!-- A cut garnet: the site's mark. -->
-      <svg class="mark" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M6 2h8l4 5-8 11L2 7z"/><path fill="var(--bg)" opacity=".38" d="M6 2l1.6 5H2zM14 2l4 5h-5.6zM7.6 7h4.8L10 18z"/></svg>
+      <svg class="mark" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6 2h8l4 5-8 11L2 7z"/><path fill="var(--bg)" opacity=".38" d="M6 2l1.6 5H2zM14 2l4 5h-5.6zM7.6 7h4.8L10 18z"/></svg>
       <span class="brand-name">{site.name}</span>
     </a>
     <nav class="nav" aria-label="Main">
