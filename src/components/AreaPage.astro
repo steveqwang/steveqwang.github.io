@@ -1,20 +1,28 @@
 ---
-// Shell for an area page (/tech/, /invest/, /life/): heading, then a sticky
+// Shell for an area page (/tech/, /invest/, /life/): a coloured hero in the
+// area's colour (same look as the home page's doors), then a sticky
 // table of contents on the left and the sections on the right. Each section
 // in the slot is a <section class="area-sec" id="…"> matching one TOC entry.
 import Base from '../layouts/Base.astro';
 import T from './T.astro';
+import Glyph from './Glyph.astro';
 import { ui } from '../i18n/ui';
 import type { Bi } from '../data/profile';
 
-interface Props { title: Bi; intro: Bi; color: string; sections: { id: string; t: Bi; n?: number }[] }
-const { title, intro, color, sections } = Astro.props;
+interface Props { title: Bi; intro: Bi; color: string; glyph: string; sections: { id: string; t: Bi; n?: number }[] }
+const { title, intro, color, glyph, sections } = Astro.props;
 ---
 <Base title={title.en} description={intro.en}>
   <div class="wrap area" style={`--c:${color}`}>
-    <header class="page-head">
+    <header class="area-hero">
+      <Glyph kind={glyph} class="hero-glyph" />
       <h1><T t={title} /></h1>
       <p class="intro"><T t={intro} /></p>
+      <ul class="hero-stats">
+        {sections.filter((s) => s.n).map((s) => (
+          <li><a href={`#${s.id}`}><b>{s.n}</b><T t={s.t} /></a></li>
+        ))}
+      </ul>
     </header>
     <div class="area-body">
       <nav class="area-toc" aria-label={ui.toc.en}>

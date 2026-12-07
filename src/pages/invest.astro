@@ -14,12 +14,12 @@ const a = ui.areas.invest;
 const posts = await getPosts('invest');
 const nBooks = (await getLibrary()).filter((b) => b.data.shelf === 'investing').length;
 ---
-<AreaPage title={a.title} intro={a.intro} color={areaColor.invest} sections={[
+<AreaPage title={a.title} intro={a.intro} color={areaColor.invest} glyph="bars" sections={[
   { id: 'portfolio', t: a.holdings, n: holdings.accounts.reduce((s, a) => s + a.positions.length, 0) || undefined },
   { id: 'writing', t: a.writing, n: posts.length },
   { id: 'books', t: a.shelf, n: nBooks },
 ]}>
-  <section class="area-sec narrow" id="portfolio">
+  <section class="area-sec" id="portfolio">
     <h2><T t={a.holdings} /></h2>
     <Holdings />
   </section>

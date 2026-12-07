@@ -1,6 +1,8 @@
 ---
-// The portfolio: one block per account. Each block has a stacked bar of the
-// account (positions, then cash) and one row per position.
+// The portfolio: one card per account. Each card leads with how much of the
+// account is invested (in large type), then a stacked bar and one row per
+// position. Weights above 100% are margin: the bar marks the 100% line and
+// hatches the borrowed part. Hovering a row lights up its slice, and back.
 // Data lives in src/data/holdings.ts.
 import T from './T.astro';
 import { holdings } from '../data/holdings';
@@ -9,61 +11,149 @@ import { T as T_, type Bi } from '../data/profile';
 const shades = ['#b3261e', '#d0503f', '#e0712c', '#d9a441', '#8c1d18', '#c98a7f'];
 const pct = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)}%`;
 const t = {
-  asOf: T_('Snapshot as of', '持仓快照，截至'), cash: T_('Cash', '现金'), flat: T_('No position', '空仓'),
-  note: T_('Weights only, each as a share of its own account. No amounts. A record of what I hold, not advice.',
-           '只公开仓位比例（占各自账户），不公开金额。这是我的持仓记录，不构成投资建议。'),
+  asOf: T_('Snapshot as of', '持仓快照，截至'),
+  invested: T_('invested', '仓位'),
+  cash: T_('Cash', '现金'), margin: T_('Margin', '融资'), flat: T_('No position', '空仓'),
+  stocks: (n: number) => T_(`${n} position${n === 1 ? '' : 's'}`, `${n} 只`),
+  note: T_('Weights only, each as a share of its own account; above 100% means margin. No amounts. A record of what I hold, not advice.',
+           '只公开仓位比例（占各自账户），超过 100% 的部分是融资。不公开金额。这是我的持仓记录，不构成投资建议。'),
 };
 const accounts = holdings.accounts.map((a) => {
   const ps = [...a.positions].sort((x, y) => y.weight - x.weight).map((p, i) => ({ ...p, color: shades[i % shades.length] }));
   const invested = ps.reduce((s, p) => s + p.weight, 0);
-  return { ...a, ps, invested, cash: Math.max(0, 100 - invested) };
+  const scale = Math.max(100, invested);   // the bar's full width, in %
+  return { ...a, ps, invested, scale, cash: Math.max(0, 100 - invested), margin: Math.max(0, invested - 100) };
 });
 const str = (x: string | Bi) => typeof x === 'string';
+const label = (a: (typeof accounts)[number]) =>
+  a.ps.map((p) => `${p.name} ${pct(p.weight)}`).concat(a.cash ? [`cash ${pct(a.cash)}`] : [], a.margin ? [`margin ${pct(a.margin)}`] : []).join(', ') || 'no position';
 ---
 <div class="hold">
   <p class="as-of"><T t={t.asOf} /> {holdings.asOf}</p>
-  {accounts.map((a) => (
-    <section class="acct">
-      <div class="head">
-        <h3><T t={a.name} /></h3>
-        <span class="sum">{a.ps.length === 0 ? <T t={t.flat} /> : <>{pct(a.invested)}{a.cash > 0 && <span class="c"> · <T t={t.cash} /> {pct(a.cash)}</span>}</>}</span>
-      </div>
-      <div class="alloc" role="img" aria-label={a.ps.map((p) => `${p.name} ${pct(p.weight)}`).concat(a.cash > 0 ? [`cash ${pct(a.cash)}`] : []).join(', ')}>
-        {a.ps.map((p) => <span style={`flex:${p.weight};background:${p.color}`}></span>)}
-        {a.cash > 0 && <span class="cash" style={`flex:${a.cash}`}></span>}
-      </div>
-      {a.ps.length > 0 && (
-        <ul class="rows">
-          {a.ps.map((p) => (
-            <li>
-              <i style={`background:${p.color}`}></i>
-              <span class="nm"><b>{p.name}</b><span class="code">{p.code}</span>{p.note && <span class="tag">{str(p.note) ? p.note : <T t={p.note as Bi} />}</span>}</span>
-              <span class="w">{pct(p.weight)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  ))}
+  <div class="accts">
+    {accounts.map((a, k) => (
+      <section class:list={['acct', { lead: k === 0, empty: a.ps.length === 0 }]}>
+        <div class="head">
+          <h3><T t={a.name} /></h3>
+          {a.ps.length > 0 && <span class="count"><T t={t.stocks(a.ps.length)} /></span>}
+        </div>
+
+        <div class="big">
+          {a.ps.length === 0
+            ? <span class="num"><T t={t.flat} /></span>
+            : <><span class="num">{pct(a.invested)}</span><span class="lbl"><T t={t.invested} /></span></>}
+          {a.margin > 0 && <span class="badge margin"><T t={t.margin} /> {pct(a.margin)}</span>}
+          {a.ps.length > 0 && a.cash > 0 && <span class="badge"><T t={t.cash} /> {pct(a.cash)}</span>}
+        </div>
+
+        <div class="alloc" role="img" aria-label={label(a)}>
+          <div class="segs">
+            {a.ps.map((p, i) => <span data-i={i} style={`flex:${p.weight};background:${p.color}`}></span>)}
+            {a.cash > 0 && <span class="cash" style={`flex:${a.cash}`}></span>}
+          </div>
+          {a.margin > 0 && (
+            <>
+              <span class="lev" style={`left:${(100 / a.scale) * 100}%`}></span>
+              <span class="line" style={`left:${(100 / a.scale) * 100}%`}><em>100%</em></span>
+            </>
+          )}
+        </div>
+
+        {a.ps.length > 0 && (
+          <ul class="rows">
+            {a.ps.map((p, i) => (
+              <li data-i={i}>
+                <i style={`background:${p.color}`}></i>
+                <span class="nm">
+                  <b>{p.name}</b>
+                  {p.note && <span class="tag">{str(p.note) ? p.note : <T t={p.note as Bi} />}</span>}
+                  <span class="code">{p.code}</span>
+                </span>
+                <span class="w">{pct(p.weight)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    ))}
+  </div>
   <p class="disclaimer"><T t={t.note} /></p>
 </div>
 
+<script>
+  // Hover a row → its slice stands out (and the other way round).
+  document.querySelectorAll<HTMLElement>('.acct').forEach((card) => {
+    const parts = [...card.querySelectorAll<HTMLElement>('[data-i]')];
+    const set = (i?: string) => {
+      card.classList.toggle('focus', i !== undefined);
+      parts.forEach((el) => el.classList.toggle('on', el.dataset.i === i));
+    };
+    parts.forEach((el) => {
+      el.addEventListener('mouseenter', () => set(el.dataset.i));
+      el.addEventListener('mouseleave', () => set());
+    });
+  });
+</script>
+
 <style>
   .as-of { font-size: 14px; color: var(--faint); margin-bottom: 18px; }
-  .acct + .acct { margin-top: 30px; }
-  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
-  h3 { font-size: 17px; font-weight: 650; }
-  .sum { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .sum .c { color: var(--faint); font-weight: 400; }
-  .alloc { display: flex; height: 12px; border-radius: 99px; overflow: hidden; gap: 2px; background: var(--line); }
-  .alloc .cash { background: var(--line); }
-  .rows { list-style: none; padding: 0; margin: 6px 0 0; }
-  .rows li { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .accts { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 14px; }
+  .acct {
+    padding: 22px 24px 18px; border-radius: 18px; border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--c) 3%, var(--bg));
+  }
+  .acct.lead { grid-row: span 2; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  h3 { font-size: 16px; font-weight: 650; }
+  .count { font-size: 13.5px; color: var(--faint); }
+
+  .big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; margin: 10px 0 18px; }
+  .num { font-size: 46px; line-height: 1; font-weight: 700; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+  .lead .num { font-size: 58px; }
+  .empty .num { font-size: 30px; color: var(--faint); letter-spacing: 0; }
+  .lbl { font-size: 14px; color: var(--faint); margin-right: 6px; }
+  .badge { align-self: center; font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--chip); color: var(--mut); font-variant-numeric: tabular-nums; }
+  .badge.margin { background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); }
+  :global([data-theme='dark']) .badge.margin { color: #ff8a80; }
+
+  /* The bar. Its full width is max(100%, invested); past the 100% line it is hatched (margin). */
+  .alloc { position: relative; margin-top: 18px; }
+  .segs { display: flex; gap: 2px; height: 16px; border-radius: 6px; overflow: hidden; background: var(--line); }
+  .segs span { transition: opacity .15s, filter .15s; }
+  .segs .cash { background: var(--line); }
+  .empty .segs { background: transparent; border: 1.5px dashed var(--line); }
+  .lev {
+    position: absolute; top: 0; right: 0; height: 16px; border-radius: 0 6px 6px 0; pointer-events: none;
+    background: repeating-linear-gradient(-45deg, rgb(255 255 255 / .55) 0 2px, transparent 2px 5px);
+  }
+  .line { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 1.5px solid var(--fg); pointer-events: none; }
+  .line em { position: absolute; bottom: 100%; left: 0; transform: translateX(-50%); margin-bottom: 2px; font: 600 11px/1 var(--sans); font-style: normal; color: var(--faint); }
+
+  .rows { list-style: none; padding: 0; margin: 14px 0 0; }
+  .rows li { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 12px; padding: 10px 6px; margin: 0 -6px; border-radius: 8px; transition: background .15s, opacity .15s; }
+  .rows li + li { border-top: 1px solid var(--line); }
   .rows i { width: 10px; height: 10px; border-radius: 3px; }
   .nm { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-  .nm b { font-weight: 600; }
-  .code { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .nm b { font-weight: 600; font-size: 16px; }
+  .code { font-size: 12.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
   .tag { font-size: 12.5px; padding: 0 7px; border-radius: 5px; color: var(--mut); background: var(--chip); }
-  .w { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .disclaimer { margin-top: 22px; font-size: 13.5px; color: var(--faint); }
+  .w { font-weight: 650; font-size: 16px; font-variant-numeric: tabular-nums; }
+
+  /* Hover link between rows and slices. */
+  .focus .segs span[data-i]:not(.on) { opacity: .25; }
+  .focus .rows li:not(.on) { opacity: .45; }
+  .rows li.on { background: var(--chip); }
+
+  .disclaimer { margin-top: 18px; font-size: 13.5px; color: var(--faint); }
+
+  @media (max-width: 1000px) {
+    .accts { grid-template-columns: minmax(0, 1fr); }
+    .acct.lead { grid-row: auto; }
+  }
+  @media (max-width: 520px) {
+    .acct { padding: 18px 16px 14px; }
+    .lead .num { font-size: 46px; }
+    .num { font-size: 38px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .segs span, .rows li { transition: none; } }
 </style>

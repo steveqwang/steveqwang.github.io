@@ -15,7 +15,7 @@ const writing = [...(await getPosts('tech')).map(fromPost), ...(await mapEntries
 const nWriting = writing.filter((e) => !(e.twin && e.lang === 'en')).length;
 const nBooks = (await getLibrary()).filter((b) => b.data.shelf === 'tech').length;
 ---
-<AreaPage title={a.title} intro={a.intro} color={areaColor.tech} sections={[
+<AreaPage title={a.title} intro={a.intro} color={areaColor.tech} glyph="tokens" sections={[
   { id: 'projects', t: a.projects, n: projects.length },
   { id: 'writing', t: a.writing, n: nWriting },
   { id: 'shelf', t: a.shelf, n: nBooks },

@@ -14,7 +14,7 @@ const essays = await getPosts('essays');
 const nTrips = (await getTrips()).length;
 const nBooks = (await getLibrary()).filter((b) => b.data.shelf === 'life').length;
 ---
-<AreaPage title={a.title} intro={a.intro} color={areaColor.life} sections={[
+<AreaPage title={a.title} intro={a.intro} color={areaColor.life} glyph="route" sections={[
   ...(essays.length ? [{ id: 'essays', t: a.essays, n: essays.length }] : []),
   { id: 'travel', t: a.travel, n: nTrips },
   { id: 'books', t: a.shelf, n: nBooks },
