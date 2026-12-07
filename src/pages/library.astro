@@ -11,8 +11,8 @@ const items = await getLibrary();
 // Shelf colours borrow from the topic palette so the site stays one family.
 const shelves = [
   { id: 'life', color: '#8b1e3f' },
-  { id: 'investing', color: '#0e6b67' },
   { id: 'tech', color: '#3d3bb8' },
+  { id: 'investing', color: '#0e6b67' },
   { id: 'other', color: '#97500a' },
 ] as const;
 const groups = await Promise.all(

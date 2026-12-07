@@ -8,6 +8,8 @@ topic: agents
 format: article
 ---
 
+*English version: [Before you hand an agent your API](/blog/tech/agentgate-design-en/)*
+
 Agent 要能在真实系统里做事，而几乎每个真实系统都已经有 HTTP API。最省事的接法是给 Agent 一把 API Key，再给每个接口配一个工具。这样做会以几种可预见的方式出问题：
 
 1. **越权**：Key 能调的接口 Agent 全都能调，而 Key 通常权限很宽。
