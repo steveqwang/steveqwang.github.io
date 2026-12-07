@@ -1,0 +1,12 @@
+---
+import { site, links } from '../data/profile';
+---
+<footer class="site-footer">
+  <div class="wrap foot">
+    <span>{site.footer}</span>
+    <span class="foot-links">
+      {links.filter((l) => l.id !== 'email').map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+      <a href="/rss.xml">RSS</a>
+    </span>
+  </div>
+</footer>

@@ -1,0 +1,34 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import T from '../../components/T.astro';
+import { ui, categories } from '../../i18n/ui';
+import { getPosts, category, fmtDate, readingMinutes, tagSlug } from '../../utils/content';
+
+export async function getStaticPaths() {
+  return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const cat = category(post);
+const lang = d.lang === 'zh' ? 'zh-CN' : 'en';
+---
+<Base title={d.title} description={d.description} type="article">
+  <article class="wrap read">
+    <header class="post-head" lang={lang}>
+      <a class="back" href={`/blog/${cat}/`}>← <T t={categories[cat]} /></a>
+      <h1>{d.title}</h1>
+      {d.description && <p class="desc">{d.description}</p>}
+      <div class="meta">
+        <time datetime={d.date.toISOString()}>{fmtDate(d.date)}</time>
+        {d.updated && <span><T t={ui.blog.updated} /> {fmtDate(d.updated)}</span>}
+        <span>{readingMinutes(post.body)} <T t={ui.blog.min} /></span>
+        {d.tags.map((t) => <a href={`/blog/tags/${tagSlug(t)}/`}>#{t}</a>)}
+        {d.draft && <span class="draft">draft</span>}
+      </div>
+    </header>
+    <div class="prose" lang={lang}><Content /></div>
+    <footer class="post-foot"><a class="more" href="/blog/">← <T t={ui.blog.back} /></a></footer>
+  </article>
+</Base>

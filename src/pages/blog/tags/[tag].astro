@@ -1,0 +1,26 @@
+---
+import Base from '../../../layouts/Base.astro';
+import T from '../../../components/T.astro';
+import PostList from '../../../components/PostList.astro';
+import { ui } from '../../../i18n/ui';
+import { getPosts, getTags, tagSlug } from '../../../utils/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return (await getTags()).map(([tag]) => ({
+    params: { tag: tagSlug(tag) },
+    props: { tag, posts: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+const { tag, posts } = Astro.props;
+---
+<Base title={`#${tag}`}>
+  <div class="wrap">
+    <header class="page-head">
+      <a class="back" href="/blog/">← <T t={ui.blog.back} /></a>
+      <p class="label"><T t={ui.blog.taggedWith} /></p>
+      <h1>#{tag}</h1>
+    </header>
+    <PostList posts={posts} />
+  </div>
+</Base>

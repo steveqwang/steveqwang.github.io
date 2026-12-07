@@ -1,0 +1,174 @@
+# steveqwang.github.io
+
+Steve's personal site. Built with [Astro](https://astro.build), plain CSS, no frontend framework.
+Deployed to GitHub Pages by GitHub Actions on every push to `main`.
+
+## Map of the repo
+
+```
+src/
+  data/profile.ts       ← ALL personal content: hero, experience, skills, education, life, contact links
+  i18n/ui.ts            ← interface text (nav, buttons, empty states), English + Chinese
+  content/
+    blog/tech/          ← technical posts, one .md file each
+    blog/essays/        ← essays / non-technical posts
+    projects/           ← one .md file per project
+  content.config.ts     ← which fields a post / project must have (build fails if one is wrong)
+  pages/                ← one file per URL (index = /, about = /about/, blog/… = /blog/…)
+  components/ layouts/  ← reusable pieces (header, footer, post list, project card…)
+  styles/global.css     ← all styling; colors and fonts are at the top
+public/                 ← copied to the site as-is
+  Yu_Steve_Wang_Resume.pdf, og.png, favicon.svg
+  demos/<name>/index.html  ← standalone HTML pages embedded by projects
+resume/                 ← how the resume PDF was generated (not part of the site build)
+```
+
+Bilingual text is written as `T('English', '中文')`. Both languages are in the HTML;
+the 中文/EN button just switches which one is shown (saved in the browser).
+Blog posts and projects are written in **one** language each — set `lang: zh` or `lang: en`.
+
+## Preview the site on your computer
+
+One-time setup:
+
+1. Install Node.js 22 (LTS) from https://nodejs.org (the installer is fine), or `brew install node@22` on a Mac.
+2. Check it works:
+   ```bash
+   node -v
+   ```
+   It should print `v22.something`.
+3. Get the code and install dependencies (like `pip install -r requirements.txt`):
+   ```bash
+   git clone https://github.com/steveqwang/steveqwang.github.io.git
+   ```
+   ```bash
+   cd steveqwang.github.io
+   ```
+   ```bash
+   npm install
+   ```
+
+Every time:
+
+```bash
+npm run dev
+```
+
+Open http://localhost:4321 . The page reloads automatically when you save a file. `Ctrl+C` stops it.
+
+Before pushing, check that the production build works (this is exactly what GitHub Actions runs):
+
+```bash
+npm run build
+```
+
+It ends with `Complete!` if all is well. If a post has a bad field, the error names the file and the field.
+(Messages like `The collection "blog" does not exist or is empty` are harmless — they just mean there are no posts yet.)
+
+## Add a blog post
+
+1. Pick the folder: `src/content/blog/tech/` for technical posts, `src/content/blog/essays/` for essays.
+2. Create a file there. **The file name becomes the URL**, so use lowercase English words and hyphens:
+   `src/content/blog/tech/garnet-storage-notes.md` → https://steveqwang.github.io/blog/tech/garnet-storage-notes/
+3. Paste this at the top, then write the post below it in normal Markdown:
+
+   ```markdown
+   ---
+   title: 文章标题
+   description: 一句话简介（会显示在列表里和搜索结果里，可以不写）
+   date: 2026-12-07
+   tags: [Garnet, 存储]
+   lang: zh            # zh or en — the language the post is written in
+   draft: false        # true = only visible in `npm run dev`, hidden on the live site
+   ---
+
+   正文从这里开始……
+   ```
+
+4. Images: put them in `public/images/` and write `![描述](/images/xxx.png)`.
+5. Preview with `npm run dev`, then commit and push (see "Deploy").
+
+Tags get their own pages automatically (`/blog/tags/<tag>/`), and new posts show up on the home page,
+the blog list and the RSS feed (`/rss.xml`) without any other change.
+
+## Add a project
+
+Each project is one file in `src/content/projects/`. There are two kinds.
+
+**A. A link to somewhere else** (a GitHub repo, an app, a talk…):
+
+```markdown
+---
+title: Project name
+description: One or two sentences about what it is.
+date: 2026-12-07
+tags: [Python, Agents]
+link: https://github.com/steveqwang/xxx
+repo: https://github.com/steveqwang/xxx   # optional
+featured: true      # show on the home page
+lang: en
+---
+```
+
+**B. A standalone HTML page embedded in the site** (e.g. the Garnet learning roadmap):
+
+1. Make a folder `public/demos/garnet-roadmap/` and put your HTML file in it, **renamed to `index.html`**.
+   If it uses other files (images, .js, .css), put them in the same folder and reference them with relative paths.
+2. Create `src/content/projects/garnet-roadmap.md`:
+   ```markdown
+   ---
+   title: Garnet 学习路线
+   description: 一句话介绍
+   date: 2026-12-07
+   tags: [Garnet, 交互]
+   embed: /demos/garnet-roadmap/
+   featured: true
+   lang: zh
+   ---
+
+   （可选）这里可以写一段背景介绍，会显示在嵌入页面下方。
+   ```
+3. Result: a card on /projects/ that opens https://steveqwang.github.io/projects/garnet-roadmap/ — your page in a frame, with an
+   "Open full screen" button that opens the raw page at `/demos/garnet-roadmap/`.
+
+Optional fields: `status: wip` shows the card with an "In progress" badge and no link; `draft: true` hides it on the live site.
+If no project has `featured: true`, the home page shows the newest ones.
+
+## Edit your profile / About / contact links
+
+Everything is in `src/data/profile.ts`. To add a social platform, add one line to `links`
+(it appears on the Contact page and in the footer). The Microsoft entry under `experience`
+has a TODO for title, start date and bullets.
+
+## Deploy
+
+The live site deploys automatically whenever `main` changes (`.github/workflows/deploy.yml`).
+Safest workflow:
+
+1. Work on a branch:
+   ```bash
+   git checkout -b my-change
+   ```
+2. Run `npm run build` locally to make sure it builds.
+3. Commit and push:
+   ```bash
+   git add -A
+   ```
+   ```bash
+   git commit -m "Add post: xxx"
+   ```
+   ```bash
+   git push -u origin my-change
+   ```
+4. Open a Pull Request on GitHub, look it over, click **Merge**. About a minute later the site is live.
+   Progress is visible in the repo's **Actions** tab; a red ✗ there means the build failed and the old site stays online.
+
+For a small change (one post) you can also commit straight to `main`.
+
+One-time GitHub setting (already in place if the site is live): repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+## Rules for editing this site (for Claude and humans)
+
+- Never invent content: no placeholder posts, fake projects or made-up experience. Empty lists show a "coming soon" state on their own.
+- Keep both languages in sync when editing `profile.ts` or `ui.ts`.
+- Check mobile (≈390px wide) and both themes after visual changes.

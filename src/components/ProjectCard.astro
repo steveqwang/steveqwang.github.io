@@ -1,0 +1,19 @@
+---
+import T from './T.astro';
+import { ui } from '../i18n/ui';
+import { projectHref, projectHasPage, type Project } from '../utils/content';
+interface Props { p: Project }
+const { p } = Astro.props;
+const href = p.data.status === 'wip' ? undefined : projectHref(p);
+const external = href && !projectHasPage(p);
+const Tag = href ? 'a' : 'div';
+---
+<Tag class="proj" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} lang={p.data.lang === 'zh' ? 'zh-CN' : 'en'}>
+  <div class="proj-top">
+    <span class="proj-kind">{p.data.embed ? 'interactive' : p.data.link ? 'link' : '—'}</span>
+    {p.data.status === 'wip' ? <span class="badge"><T t={ui.projects.wip} /></span> : <span class="arrow" aria-hidden="true">{external ? '↗' : '→'}</span>}
+  </div>
+  <h3>{p.data.title}</h3>
+  <p>{p.data.description}</p>
+  {p.data.tags.length > 0 && <div class="chips">{p.data.tags.map((t) => <span class="chip">{t}</span>)}</div>}
+</Tag>

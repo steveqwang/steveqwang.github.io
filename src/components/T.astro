@@ -1,0 +1,10 @@
+---
+// Bilingual text: renders both languages; CSS shows the one that's selected.
+// <T t={T('Hello', '你好')} />   or   <T t={...} html />  when the text contains tags like <strong>.
+import type { Bi } from '../data/profile';
+interface Props { t: Bi; html?: boolean }
+const { t, html = false } = Astro.props;
+---
+{html
+  ? <Fragment><span class="en" set:html={t.en} /><span class="zh" lang="zh-CN" set:html={t.zh} /></Fragment>
+  : <Fragment><span class="en">{t.en}</span><span class="zh" lang="zh-CN">{t.zh}</span></Fragment>}

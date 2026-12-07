@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import { ui } from '../i18n/ui';
+---
+<Base title="404">
+  <div class="wrap nf">
+    <p class="code">404</p>
+    <h1><T t={ui.notFound.title} /></h1>
+    <p><T t={ui.notFound.body} /></p>
+    <a class="btn" href="/">← <T t={ui.notFound.home} /></a>
+  </div>
+</Base>

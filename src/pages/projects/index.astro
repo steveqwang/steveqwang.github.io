@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import T from '../../components/T.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { ui } from '../../i18n/ui';
+import { getProjects } from '../../utils/content';
+const projects = await getProjects();
+---
+<Base title="Projects">
+  <div class="wrap">
+    <header class="page-head">
+      <h1><T t={ui.projects.title} /></h1>
+      <p class="intro"><T t={ui.projects.intro} /></p>
+    </header>
+    {projects.length === 0 ? <EmptyState t={ui.empty.projects} /> : (
+      <div class="proj-grid">{projects.map((p) => <ProjectCard p={p} />)}</div>
+    )}
+  </div>
+</Base>

@@ -12,7 +12,9 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.4",
+    "@fontsource-variable/newsreader": "^5.3.1",
     "astro": "^5.18.2"
   },
   "type": "module"

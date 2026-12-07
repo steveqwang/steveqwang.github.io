@@ -1,0 +1,24 @@
+---
+import T from './T.astro';
+import EmptyState from './EmptyState.astro';
+import { ui, categories } from '../i18n/ui';
+import { category, postUrl, fmtDate, type Post } from '../utils/content';
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+---
+{posts.length === 0 ? <EmptyState t={ui.empty.posts} /> : (
+  <ol class="posts">
+    {posts.map((p) => (
+      <li>
+        <a href={postUrl(p)} class="post-row">
+          <time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time>
+          <span class="post-main" lang={p.data.lang === 'zh' ? 'zh-CN' : 'en'}>
+            <span class="post-title">{p.data.title}{p.data.draft && <em class="draft"> draft</em>}</span>
+            {p.data.description && <span class="post-desc">{p.data.description}</span>}
+          </span>
+          <span class="post-cat"><T t={categories[category(p)]} /></span>
+        </a>
+      </li>
+    ))}
+  </ol>
+)}

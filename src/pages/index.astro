@@ -1,192 +1,54 @@
 ---
-const T = (en: string, zh: string) => ({ en, zh });
-const title = 'Yu (Steve) Wang — AI Agent & Platform Engineer';
-const desc = 'Senior software engineer building AI agent systems and the backend platforms that make them reliable in production. Agent orchestration, MCP, tool calling, human-in-the-loop. Ex-Amazon, CMU ECE. Based in Beijing.';
-const exp = [
-  { role: T('Senior Software Engineer, Enterprise Platforms & AI Infrastructure','高级软件工程师 · 企业平台与 AI 基础设施'), org: 'Cobo', meta: T('Digital asset custody · Beijing · Dec 2024 – Sep 2026','数字资产托管 · 北京 · 2024.12 – 2026.09'),
-    bullets: [
-      T('Helped build an internal AI agent platform from the ground up — personal AI assistants for business queries, task execution and workflow automation. Contributed to model integration and inference serving, agent orchestration, sub-agent scheduling and tool/function calling.','从零参与搭建公司内部 AI Agent 平台，为员工提供业务查询、任务执行与流程自动化的个人 AI 助理；参与模型接入与推理服务、Agent 编排、子 Agent 调度与工具调用。'),
-      T('Led development of an MCP-based tool-integration layer (FastMCP, OpenAPI import, custom tools) with centralized tool management and tiered, role-based authorization.','主导基于 MCP 的工具集成层开发（FastMCP、OpenAPI 导入、自定义工具），实现集中化工具管理与分级权限控制。'),
-      T('Built configurable agent workflows with prompt/context configuration, scheduled tasks and human-in-the-loop approvals; contributed to agent monitoring and evaluation.','构建可配置的 Agent 工作流：提示词与上下文配置、定时任务、人工审批（human-in-the-loop），并参与 Agent 监控与评估。'),
-      T('Owned an internal workforce-analytics agent end to end and rolled it out company-wide in five months; sync redesign cut external API calls by 98%.','端到端负责内部人效分析 Agent，五个月内全公司上线；重构数据同步，外部 API 调用量降低 98%。'),
-      T('Built compliance backends (KYC/KYT) from scratch across microservices, integrating multiple third-party vendor APIs; access-control and security hardening.','从零构建 KYC/KYT 合规后端，横跨多个微服务并对接多家第三方供应商 API；负责权限控制与安全加固。'),
-    ], tags: ['AI Agents','MCP','Python','Tool Calling','Backend'] },
-  { role: T('Co-founder & Full-Stack Developer','联合创始人 · 全栈开发'), org: 'SparkTech', meta: T('Startup · Beijing · Nov 2023 – Oct 2024','创业公司 · 北京 · 2023.11 – 2024.10'),
-    bullets: [
-      T('Owned architecture, full-stack development and launch of a social app across iOS, Android and WeChat Mini Program.','负责一款社交应用的架构、全栈开发与上线，覆盖 iOS、Android 与微信小程序。'),
-      T('Backend with Spring Boot, Node.js and MySQL: REST APIs, data models, SQL tuning, Nginx load balancing.','后端采用 Spring Boot、Node.js、MySQL：REST API、数据建模、SQL 优化、Nginx 负载均衡。'),
-      T('Client features with Vue, Element UI and Android (Java); also worked across product, operations and fundraising.','使用 Vue、Element UI、Android (Java) 开发客户端，并参与产品迭代、运营与融资。'),
-    ], tags: ['Full-Stack','Spring Boot','Node.js','Vue','Android'] },
-  { role: T('Software Development Engineer (Backend)','软件开发工程师（后端）'), org: 'Amazon', meta: T('Selling Partner API · Beijing · Feb 2022 – Oct 2023','Selling Partner API · 北京 · 2022.02 – 2023.10'),
-    bullets: [
-      T('Contributed to the next-generation Orders API and independently designed order data models used by downstream services.','参与新一代 Orders API 开发，独立设计下游服务使用的订单数据模型。'),
-      T('Built low-latency APIs covering 200+ transaction metrics in a service peaking at 100K+ QPS, on Kubernetes and Docker.','构建覆盖 200+ 交易指标的低延迟 API，服务峰值 10 万+ QPS，部署于 Kubernetes/Docker。'),
-      T('Led a refactor of Java/Kafka/C++ data pipelines: ~90% lower end-to-end latency, 7.5x throughput.','主导 Java/Kafka/C++ 数据管道重构：端到端延迟降低约 90%，吞吐提升 7.5 倍。'),
-      T('Cut core API latency ~70% via SQL tuning and multithreading; batch precomputation cut server CPU ~55%.','通过 SQL 调优与多线程将核心 API 延迟降低约 70%；批量预计算使服务器 CPU 降低约 55%。'),
-    ], tags: ['Java','Distributed Systems','Kafka','Kubernetes'] },
-  { role: T('SDE Intern (Backend)','软件开发实习生（后端）'), org: 'Amazon (eero)', meta: T('San Francisco, CA · Apr – Sep 2021','美国旧金山 · 2021.04 – 2021.09'),
-    bullets: [ T('Redesigned a device-status data model with cloud and mobile teams; built backend controls in Scala and Android controls in Kotlin.','与云端和移动团队重新设计设备状态数据模型；用 Scala 开发后端控制、Kotlin 开发 Android 控件。') ], tags: ['Scala','Kotlin','Pandas'] },
-];
-const work = [
-  { icon: '◆', title: T('AI Agent Systems','AI Agent 系统'), body: T('Agent orchestration and sub-agent scheduling, tool/function calling, prompt & context configuration, human-in-the-loop approvals, monitoring and evaluation — taken from prototype to company-wide production use.','Agent 编排与子 Agent 调度、工具调用、提示词与上下文配置、人工审批、监控与评估——从原型到全公司生产使用。'), tags: ['Orchestration','HITL','Eval'] },
-  { icon: '⬡', title: T('MCP Tool Integration','MCP 工具集成'), body: T('An MCP-based integration layer that lets agents use business systems safely: OpenAPI import, custom tools, centralized tool management and tiered, role-based access.','基于 MCP 的集成层，让 Agent 安全调用业务系统：OpenAPI 导入、自定义工具、集中管理与分级权限。'), tags: ['MCP','FastMCP','RBAC'] },
-  { icon: '▲', title: T('Platform & Distributed Backend','平台与分布式后端'), body: T('High-traffic APIs (100K+ QPS peaks), Kafka data pipelines, compliance microservices and multi-vendor API integration, with a track record of large latency and throughput wins.','高流量 API（峰值 10 万+ QPS）、Kafka 数据管道、合规微服务与多供应商 API 集成，多次显著降低延迟、提升吞吐。'), tags: ['Java','Python','Kafka'] },
-  { icon: '●', title: T('Full-Stack Product Building','全栈产品开发'), body: T('Shipped a cross-platform social app as co-founder — iOS, Android and WeChat Mini Program — from technology selection through launch.','作为联合创始人交付跨平台社交应用（iOS、Android、微信小程序），从技术选型到上线。'), tags: ['Vue','Node.js','Mobile'] },
-];
-const skills = [
-  { g: T('AI & Agents','AI 与 Agent'), s: ['AI Agents','Model Context Protocol (MCP)','LLM Tool / Function Calling','Agent Orchestration','Human-in-the-Loop','RAG','LangChain','Agent Evaluation','Claude Code'] },
-  { g: T('Languages','编程语言'), s: ['Python','Java','Go','C++','SQL','TypeScript / Node.js'] },
-  { g: T('Backend & Infra','后端与基础设施'), s: ['Microservices','REST / OpenAPI','Spring Boot','asyncio','Kafka','Kubernetes','Docker','Redis','Elasticsearch'] },
-  { g: T('Data & Frontend','数据与前端'), s: ['MySQL','PostgreSQL','Hive / Presto','Vue.js','Android'] },
-];
-const edu = [
-  { s: 'Carnegie Mellon University', d: T('M.S., Electrical and Computer Engineering','电子与计算机工程 硕士'), y: '2020 – 2022', p: 'Pittsburgh, PA' },
-  { s: 'The Ohio State University', d: T('B.S., Computer Science','计算机科学 学士'), y: '2017 – 2020', p: 'Columbus, OH' },
-];
-const L = (t: {en:string,zh:string}) => `<span class="en">${t.en}</span><span class="zh" lang="zh-CN">${t.zh}</span>`;
-const ld = { '@context':'https://schema.org','@type':'Person', name:'Yu (Steve) Wang', alternateName:'王宇', jobTitle:'Senior Software Engineer, AI Agents & Platform', email:'mailto:steveqwang@outlook.com', address:{'@type':'PostalAddress',addressLocality:'Beijing',addressCountry:'CN'}, alumniOf:['Carnegie Mellon University','The Ohio State University'], sameAs:['https://www.linkedin.com/in/yuwang-steve/','https://github.com/steveqwang'], url:'https://steveqwang.github.io/' };
+import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import SectionLabel from '../components/SectionLabel.astro';
+import PostList from '../components/PostList.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import EmptyState from '../components/EmptyState.astro';
+import { site, hero, stats, personLd } from '../data/profile';
+import { ui } from '../i18n/ui';
+import { getPosts, getProjects } from '../utils/content';
+
+const posts = (await getPosts()).slice(0, 5);
+const all = await getProjects();
+const featured = (all.some((p) => p.data.featured) ? all.filter((p) => p.data.featured) : all).slice(0, 4);
 ---
-<!doctype html>
-<html lang="en" data-lang="en">
-<head>
-<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>{title}</title><meta name="description" content={desc} />
-<link rel="canonical" href="https://steveqwang.github.io/" />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<meta property="og:type" content="profile" /><meta property="og:title" content={title} /><meta property="og:description" content={desc} />
-<meta property="og:url" content="https://steveqwang.github.io/" /><meta property="og:image" content="https://steveqwang.github.io/og.png" />
-<meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content={title} /><meta name="twitter:description" content={desc} /><meta name="twitter:image" content="https://steveqwang.github.io/og.png" />
-<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)" /><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-<script type="application/ld+json" set:html={JSON.stringify(ld)} />
-<script is:inline>
-  (function(){var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;
-  var l=localStorage.getItem('lang')||(navigator.language||'').toLowerCase().startsWith('zh')&&'zh'||'en';var q=new URLSearchParams(location.search).get('lang');if(q)l=q;document.documentElement.dataset.lang=l;})();
-</script>
-<style is:global>
-:root{--bg:#fbfbfd;--bg2:#ffffff;--fg:#0b0d12;--mut:#5b6170;--line:#e6e8ee;--acc:#4f46e5;--acc2:#06b6d4;--chip:#f1f2f6;--shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06)}
-[data-theme=dark]{--bg:#0b0d12;--bg2:#12151c;--fg:#eef0f5;--mut:#9aa1b2;--line:#222734;--acc:#818cf8;--acc2:#22d3ee;--chip:#1a1e28;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
-[data-lang=en] .zh,[data-lang=zh] .en{display:none}
-a{color:inherit}.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-header.nav{position:sticky;top:0;z-index:10;backdrop-filter:saturate(180%) blur(16px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:20px;height:60px}.brand{font-weight:700;text-decoration:none;letter-spacing:-.01em}
-.links{display:flex;gap:18px;margin-left:auto;font-size:14px}.links a{text-decoration:none;color:var(--mut)}.links a:hover{color:var(--fg)}
-.btn-i{border:1px solid var(--line);background:var(--bg2);color:var(--fg);border-radius:999px;height:34px;min-width:34px;padding:0 10px;font-size:13px;cursor:pointer}
-.tools{display:flex;gap:8px}
-@media(max-width:760px){.links{display:none}.tools{margin-left:auto}}
-.hero{padding:96px 0 72px;position:relative;overflow:hidden}
-.hero:before{content:"";position:absolute;inset:-40% -10% auto auto;width:640px;height:640px;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 22%,transparent),transparent);filter:blur(10px);z-index:-1}
-.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--bg2)}
-.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.15)}
-h1{font-size:clamp(40px,7vw,72px);line-height:1.04;letter-spacing:-.035em;margin:20px 0 16px}
-.grad{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:clamp(17px,2.2vw,21px);color:var(--mut);max-width:720px;margin:0}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:12px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--bg2)}
-.btn.p{background:var(--fg);color:var(--bg);border-color:var(--fg)}.btn:hover{transform:translateY(-1px)}.btn{transition:transform .15s}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:56px}
-.stat{border:1px solid var(--line);background:var(--bg2);border-radius:16px;padding:18px}.stat b{display:block;font-size:26px;letter-spacing:-.02em}.stat span{font-size:13px;color:var(--mut)}
-@media(max-width:760px){.hero{padding:56px 0 48px}.stats{grid-template-columns:1fr 1fr}.btn{flex:1 1 auto;justify-content:center}}
-section{padding:72px 0;border-top:1px solid var(--line)}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--acc);margin:0 0 10px}
-h3.sec{font-size:clamp(26px,3.6vw,36px);letter-spacing:-.025em;line-height:1.15;margin:0 0 32px}
-.about p{font-size:18px;color:var(--mut);max-width:780px}.about p strong{color:var(--fg)}
-.tl{position:relative;display:grid;gap:20px}
-.job{border:1px solid var(--line);background:var(--bg2);border-radius:20px;padding:28px;box-shadow:var(--shadow)}
-.job .h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:baseline}
-.job .org{font-size:22px;font-weight:700;letter-spacing:-.02em}.job .role{font-weight:600}.job .meta{color:var(--mut);font-size:14px}
-.job ul{margin:14px 0 0;padding-left:20px;color:var(--mut)}.job li{margin:6px 0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.chip{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--mut)}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}.job{padding:20px}}
-.card{border:1px solid var(--line);background:var(--bg2);border-radius:20px;padding:26px;box-shadow:var(--shadow)}
-.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));font-size:18px}
-.life .card{padding:22px}.ic.emo{background:var(--chip);font-size:22px}@media(min-width:900px){.grid.life{grid-template-columns:repeat(4,1fr)}}
-.card h4{font-size:19px;margin:16px 0 6px;letter-spacing:-.01em}.card p{color:var(--mut);margin:0}
-.note{margin-top:20px;font-size:14px;color:var(--mut);border:1px dashed var(--line);border-radius:14px;padding:14px 16px}
-.sk h4{margin:0 0 10px;font-size:15px}.sk .chip{font-size:13.5px;background:var(--chip);color:var(--fg)}
-.edu{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px}.edu b{font-size:18px}.edu span{color:var(--mut)}
-.contact{text-align:center}.contact .cta{justify-content:center}
-footer{padding:32px 0 48px;color:var(--mut);font-size:13px;text-align:center;border-top:1px solid var(--line)}
-@media print{header.nav,.tools,.hero:before{display:none}}
-</style>
-</head>
-<body>
-<header class="nav"><div class="wrap">
-  <a class="brand" href="#top">Yu (Steve) Wang</a>
-  <nav class="links"><a href="#about" set:html={L(T('About','关于'))}/><a href="#experience" set:html={L(T('Experience','经历'))}/><a href="#work" set:html={L(T('Work','能力'))}/><a href="#skills" set:html={L(T('Skills','技能'))}/><a href="#life" set:html={L(T('Life','生活'))}/><a href="#contact" set:html={L(T('Contact','联系'))}/></nav>
-  <div class="tools"><button class="btn-i" id="lang" aria-label="Switch language"><span class="en">中文</span><span class="zh">EN</span></button><button class="btn-i" id="theme" aria-label="Toggle dark mode">◐</button></div>
-</div></header>
-<main id="top">
-<div class="hero"><div class="wrap">
-  <span class="eyebrow"><span class="dot"></span><span set:html={L(T('Open to AI Agent / Forward Deployed / AI Engineer roles','正在寻找 AI Agent / Forward Deployed / AI 工程师 机会'))}/></span>
-  <h1>Yu (Steve) Wang<br/><span class="grad" set:html={L(T('AI agents & the platforms behind them.','AI Agent 与其背后的平台。'))}/></h1>
-  <p class="lead" set:html={L(T('Senior software engineer building AI agent systems — orchestration, MCP tool integration, tool calling, human-in-the-loop — and the reliable backend platforms they run on. Ex-Amazon · CMU ECE · Beijing.','高级软件工程师，专注 AI Agent 系统（编排、MCP 工具集成、工具调用、人工审批）及其可靠的后端平台。前亚马逊 · CMU 电子与计算机工程硕士 · 北京。'))}/>
-  <div class="cta">
-    <a class="btn p" href="mailto:steveqwang@outlook.com">✉ <span set:html={L(T('Email me','发邮件'))}/></a>
-    <a class="btn" href="https://www.linkedin.com/in/yuwang-steve/" target="_blank" rel="noopener">in LinkedIn</a>
-    <a class="btn" href="/Yu_Steve_Wang_Resume.pdf" download>↓ <span set:html={L(T('Resume (PDF)','简历 PDF'))}/></a>
-  </div>
-  <div class="stats">
-    <div class="stat"><b>100K+</b><span set:html={L(T('peak QPS services at Amazon','亚马逊服务峰值 QPS'))}/></div>
-    <div class="stat"><b>−98%</b><span set:html={L(T('external API calls after sync redesign','同步重构后外部 API 调用'))}/></div>
-    <div class="stat"><b>7.5×</b><span set:html={L(T('pipeline throughput after refactor','数据管道吞吐提升'))}/></div>
-    <div class="stat"><b>5 mo</b><span set:html={L(T('agent from design to company-wide rollout','Agent 从设计到全公司上线'))}/></div>
-  </div>
-</div></div>
+<Base type="profile" jsonLd={personLd}>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span><T t={hero.eyebrow} /></p>
+      <h1>{site.name}<span class="tagline"><T t={hero.tagline} /></span></h1>
+      <p class="lead"><T t={hero.lead} /></p>
+      <div class="btns">
+        <a class="btn primary" href={`mailto:${site.email}`}>✉ <T t={hero.emailCta} /></a>
+        <a class="btn" href="https://www.linkedin.com/in/yuwang-steve/" target="_blank" rel="noopener">in LinkedIn</a>
+        <a class="btn" href={site.resume} download>↓ <T t={hero.resumeCta} /></a>
+      </div>
+      <div class="stats">
+        {stats.map((s) => <div class="stat"><b>{s.n}</b><span><T t={s.t} /></span></div>)}
+      </div>
+    </div>
+  </section>
 
-<section id="about" class="about"><div class="wrap">
-  <h2 set:html={L(T('About','关于我'))}/>
-  <h3 class="sec" set:html={L(T('I build AI agent systems and make them reliable in production.','我构建 AI Agent 系统，并让它们在生产环境可靠运行。'))}/>
-  <p set:html={L(T('Hi, I’m Steve. I’m an optimistic, curious engineer who loves turning ambitious ideas into things people actually use. I learn fast, enjoy hard problems, and bring steady energy to the teams I work with. I’m always looking for the next thing to grow into.','你好，我是 Steve。我是一个乐观、好奇的工程师，喜欢把有野心的想法变成真正有人用的产品。我学得快，享受解决难题，也总能给团队带来积极稳定的能量，一直在寻找下一个成长的方向。'))}/>
-  <p set:html={L(T('At <strong>Cobo</strong>, a digital asset custody company, I helped build an internal AI agent platform from the ground up and led an MCP-based tool-integration layer with centralized tool management and tiered, role-based access to business systems. I also owned a workforce-analytics agent end to end and built compliance backends from scratch.','在数字资产托管公司 <strong>Cobo</strong>，我从零参与搭建内部 AI Agent 平台，主导基于 MCP 的工具集成层（集中工具管理、分级权限），端到端负责人效分析 Agent，并从零构建合规后端。'))}/>
-  <p set:html={L(T('Before that I co-founded a startup and shipped its social app full-stack, and worked as a backend engineer at <strong>Amazon</strong> on the Selling Partner API. I hold an M.S. in ECE from <strong>Carnegie Mellon</strong>, am fluent in English and Mandarin, and work well in async, documentation-driven teams.','此前我联合创办创业公司并全栈交付社交应用，也曾在<strong>亚马逊</strong> Selling Partner API 担任后端工程师。<strong>卡内基梅隆大学</strong>电子与计算机工程硕士，中英文流利，擅长异步、文档驱动的协作。'))}/>
-</div></section>
+  <section class="section">
+    <div class="wrap">
+      <div class="row-head">
+        <SectionLabel n="01" t={ui.home.latest} />
+        {posts.length > 0 && <a class="more" href="/blog/"><T t={ui.home.allPosts} /> →</a>}
+      </div>
+      <PostList posts={posts} />
+    </div>
+  </section>
 
-<section id="experience"><div class="wrap">
-  <h2 set:html={L(T('Experience','工作经历'))}/><h3 class="sec" set:html={L(T('Where I’ve worked','经历'))}/>
-  <div class="tl">{exp.map(j => (
-    <article class="job"><div class="h"><div><div class="org">{j.org}</div><div class="role" set:html={L(j.role)}/></div><div class="meta" set:html={L(j.meta)}/></div>
-    <ul>{j.bullets.map(b => <li set:html={L(b)}/>)}</ul><div class="chips">{j.tags.map(t => <span class="chip">{t}</span>)}</div></article>))}
-  </div>
-</div></section>
-
-<section id="work"><div class="wrap">
-  <h2 set:html={L(T('Selected work','核心能力'))}/><h3 class="sec" set:html={L(T('What I bring','我能带来什么'))}/>
-  <div class="grid">{work.map(w => (<div class="card"><div class="ic">{w.icon}</div><h4 set:html={L(w.title)}/><p set:html={L(w.body)}/><div class="chips">{w.tags.map(t => <span class="chip">{t}</span>)}</div></div>))}</div>
-  <p class="note" set:html={L(T('Most of my recent work is on internal, proprietary systems, so it’s described here at a capability level. Happy to walk through architecture and trade-offs in conversation.','近期工作多为公司内部系统，此处仅从能力层面描述，欢迎面谈时详细交流架构与取舍。'))}/>
-</div></section>
-
-<section id="skills"><div class="wrap">
-  <h2 set:html={L(T('Skills','技能'))}/><h3 class="sec" set:html={L(T('Toolbox','技术栈'))}/>
-  <div class="grid">{skills.map(g => (<div class="card sk"><h4 set:html={L(g.g)}/><div class="chips">{g.s.map(s => <span class="chip">{s}</span>)}</div></div>))}</div>
-</div></section>
-
-<section id="education"><div class="wrap">
-  <h2 set:html={L(T('Education','教育背景'))}/><h3 class="sec" set:html={L(T('Education','教育'))}/>
-  <div class="tl">{edu.map(e => (<div class="card"><div class="edu"><b>{e.s}</b><span>{e.y}</span></div><div class="edu"><span set:html={L(e.d)}/><span>{e.p}</span></div></div>))}</div>
-  <p class="note" set:html={L(T('Languages: English (full professional) · Mandarin (native)','语言：英语（专业工作水平）· 中文（母语）'))}/>
-</div></section>
-
-<section id="life"><div class="wrap">
-  <h2 set:html={L(T('Beyond work','工作之外'))}/><h3 class="sec" set:html={L(T('Life outside the terminal','代码之外的生活'))}/>
-  <div class="grid life">{[
-    ['✈️',T('Travel','旅行'),T('Exploring new cities and cultures. It keeps me curious and open-minded.','探索新的城市和文化，让我保持好奇、心态开放。')],
-    ['🍳',T('Cooking','下厨'),T('Making good food from scratch and sharing it with friends.','从零做出一顿好吃的，和朋友一起分享。')],
-    ['🚗',T('Driving','开车'),T('Enjoying the open road and a good drive.','享受在路上、自在驾驶的感觉。')],
-    ['⚽',T('Football','踢足球'),T('Playing soccer for teamwork, energy, and a bit of competition.','踢球带来团队配合、活力，还有一点竞技的乐趣。')],
-  ].map(([i,t,b]) => (<div class="card"><div class="ic emo">{i}</div><h4 set:html={L(t)}/><p set:html={L(b)}/></div>))}</div>
-</div></section>
-
-<section id="contact" class="contact"><div class="wrap">
-  <h2 set:html={L(T('Contact','联系我'))}/><h3 class="sec" set:html={L(T('Let’s talk about your agent roadmap.','聊聊你的 Agent 规划吧。'))}/>
-  <div class="cta"><a class="btn p" href="mailto:steveqwang@outlook.com">✉ steveqwang@outlook.com</a><a class="btn" href="https://www.linkedin.com/in/yuwang-steve/" target="_blank" rel="noopener">in LinkedIn</a><a class="btn" href="https://github.com/steveqwang" target="_blank" rel="noopener">GitHub</a></div>
-</div></section>
-</main>
-<footer>© 2026 Yu (Steve) Wang · Beijing</footer>
-<script is:inline>
-  var d=document.documentElement;
-  document.getElementById('theme').onclick=function(){d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';localStorage.setItem('theme',d.dataset.theme)};
-  document.getElementById('lang').onclick=function(){d.dataset.lang=d.dataset.lang==='zh'?'en':'zh';d.lang=d.dataset.lang==='zh'?'zh-CN':'en';localStorage.setItem('lang',d.dataset.lang)};
-</script>
-</body></html>
+  <section class="section">
+    <div class="wrap">
+      <div class="row-head">
+        <SectionLabel n="02" t={ui.home.featured} />
+        {all.length > 0 && <a class="more" href="/projects/"><T t={ui.home.allProjects} /> →</a>}
+      </div>
+      {featured.length === 0 ? <EmptyState t={ui.empty.projects} /> : (
+        <div class="proj-grid">{featured.map((p) => <ProjectCard p={p} />)}</div>
+      )}
+    </div>
+  </section>
+</Base>
