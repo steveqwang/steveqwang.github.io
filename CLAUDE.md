@@ -70,6 +70,7 @@ It ends with `Complete!` if all is well. If a post has a bad field, the error na
 1. Pick the folder: `src/content/blog/tech/` for technical posts, `src/content/blog/essays/` for essays.
 2. Create a file there. **The file name becomes the URL**, so use lowercase English words and hyphens:
    `src/content/blog/tech/garnet-storage-notes.md` → https://steveqwang.github.io/blog/tech/garnet-storage-notes/
+   Each tech post sets a `topic`; the home page shows how many posts each topic has.
 3. Paste this at the top, then write the post below it in normal Markdown:
 
    ```markdown
@@ -79,6 +80,8 @@ It ends with `Complete!` if all is well. If a post has a bad field, the error na
    date: 2026-12-07
    tags: [Garnet, 存储]
    lang: zh            # zh or en — the language the post is written in
+   topic: distributed  # tech posts only: llm | agents | distributed | ai-eng
+   format: article     # article = finished long-form, note = learning note / TIL
    draft: false        # true = only visible in `npm run dev`, hidden on the live site
    ---
 
@@ -87,6 +90,24 @@ It ends with `Complete!` if all is well. If a post has a bad field, the error na
 
 4. Images: put them in `public/images/` and write `![描述](/images/xxx.png)`.
 5. Preview with `npm run dev`, then commit and push (see "Deploy").
+
+### Interactive components in a post (MDX)
+
+Name the file `.mdx` instead of `.md`. Put the component in `src/components/mdx/`
+(an `.astro` file with HTML, CSS and a `<script>`), then import and use it in the post:
+
+```mdx
+---
+title: …
+---
+import RingDemo from '../../../components/mdx/RingDemo.astro';
+
+Some text, then the live demo:
+
+<RingDemo />
+```
+
+Everything else about the post works the same as a `.md` post.
 
 Tags get their own pages automatically (`/blog/tags/<tag>/`), and new posts show up on the home page,
 the blog list and the RSS feed (`/rss.xml`) without any other change.

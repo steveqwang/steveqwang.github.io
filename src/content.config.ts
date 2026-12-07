@@ -6,7 +6,7 @@ import { glob } from 'astro/loaders';
 
 const blog = defineCollection({
   // src/content/blog/tech/*.md  and  src/content/blog/essays/*.md
-  loader: glob({ pattern: '{tech,essays}/**/*.md', base: './src/content/blog' }),
+  loader: glob({ pattern: '{tech,essays}/**/*.{md,mdx}', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
@@ -15,12 +15,16 @@ const blog = defineCollection({
     tags: z.array(z.string()).default([]),
     lang: z.enum(['zh', 'en']).default('zh'),
     draft: z.boolean().default(false),
+    // Tech posts: which of the four topics (see src/data/topics.ts).
+    topic: z.enum(['llm', 'agents', 'distributed', 'ai-eng']).optional(),
+    // article = finished long-form; note = learning notes / TIL.
+    format: z.enum(['article', 'note']).default('article'),
   }),
 });
 
 const projects = defineCollection({
   // src/content/projects/*.md
-  loader: glob({ pattern: '*.md', base: './src/content/projects' }),
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/projects' }),
   schema: z
     .object({
       title: z.string(),
@@ -37,6 +41,7 @@ const projects = defineCollection({
       repo: z.string().url().optional(),
       lang: z.enum(['zh', 'en']).default('zh'),
       draft: z.boolean().default(false),
+      topic: z.enum(['llm', 'agents', 'distributed', 'ai-eng']).optional(),
     })
     .refine((p) => p.status === 'wip' || p.link || p.embed, {
       message: 'A live project needs either `link` or `embed`.',

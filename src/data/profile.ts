@@ -167,10 +167,12 @@ export const home = {
     'I’m <b>Yu (Steve) Wang</b>, a software engineer working on AI agent systems and the backend platforms beneath them. This site is where I write down what I learn.',
     '我是<b>王宇（Steve）</b>，软件工程师，做 AI Agent 系统和支撑它们的后端平台。这里记录我学到的东西。',
   ),
-  background: T(
-    'Previously Cobo, SparkTech (co-founder) and Amazon. M.S. ECE, Carnegie Mellon.',
-    '曾就职于 Cobo、SparkTech（联合创始人）和亚马逊。卡内基梅隆大学电子与计算机工程硕士。',
-  ),
+  // "Who am I" rows under the intro sentence.
+  facts: [
+    { k: T('Joining', '即将加入'), v: ['Microsoft', 'M365 Storage Fabric'] },
+    { k: T('Previously', '曾就职'), v: ['Cobo', 'SparkTech', 'Amazon'] },
+    { k: T('Studied', '教育'), v: ['Carnegie Mellon', 'Ohio State'] },
+  ],
 };
 
 // The /now block: what you're focused on at the moment. Update `updated` when you edit it.
