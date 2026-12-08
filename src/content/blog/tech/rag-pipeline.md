@@ -1,7 +1,7 @@
 ---
 title: RAG 全链路：从入库到带引用的回答
 description: RAG 不是“向量库 + 大模型”。它是一条有七个环节的流水线，每一环都会丢信息，答案的质量取决于最弱的那一环。
-date: 2026-12-07
+date: 2026-01-11
 tags: [RAG, 检索, 知识库]
 lang: zh
 topic: agents

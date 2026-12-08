@@ -1,7 +1,7 @@
 ---
 title: 复制与共识：Raft 读书笔记
 description: Raft 把共识拆成三件事：选主、日志复制、安全性。记住两条规则就能理解它为什么不会丢已提交的数据。
-date: 2026-12-07
+date: 2025-07-27
 tags: [分布式, Raft, 共识, 复制]
 lang: zh
 topic: distributed

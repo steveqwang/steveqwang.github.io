@@ -1,7 +1,7 @@
 ---
 core: 理解从预训练到线上推理的完整系统链路，以及分布式工程能力如何迁移到 AI 基础设施。
 coreEn: "Understand the whole system path from pre-training to online inference, and how distributed-systems skills carry over to AI infrastructure."
-updated: 2026-11-28
+updated: 2025-11-16
 lang: zh
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: 计划 → 实现 → 验证：一个 AI 编程工作流
 description: 让 AI 写代码不难，难的是让它写对、让你敢合并。核心是把每次改动变小、变得可验证、可回滚。
-date: 2026-12-07
+date: 2026-04-19
 tags: [AI 编程, Claude Code, 工作流]
 lang: zh
 topic: ai-eng

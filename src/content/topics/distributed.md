@@ -1,7 +1,7 @@
 ---
 core: 如何在多个独立节点可能发生延迟、故障和网络分区的情况下，提供正确、可用、可扩展的服务。
 coreEn: "How to serve correctly, available and at scale when independent nodes can be slow, fail, or be cut off by network partitions."
-updated: 2026-11-28
+updated: 2025-08-18
 lang: zh
 ---
 

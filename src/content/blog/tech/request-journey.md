@@ -1,7 +1,7 @@
 ---
 title: TCP 与 HTTP：一次请求的旅程
 description: 在浏览器里敲下一个网址，到页面出现，中间依次经过 DNS、TCP、TLS、HTTP。每一步花多少时间、能怎么省？
-date: 2026-12-07
+date: 2025-03-14
 tags: [网络, TCP, HTTP, TLS]
 lang: zh
 topic: classic

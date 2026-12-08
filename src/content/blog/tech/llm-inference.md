@@ -1,7 +1,7 @@
 ---
 title: LLM 推理：prefill、decode 与 KV cache
 description: 为什么第一个字出来得慢、后面的字一个个往外蹦？推理的两个阶段瓶颈完全不同，理解这一点，就理解了大部分推理优化。
-date: 2026-12-07
+date: 2025-10-30
 tags: [LLM, 推理, KV cache, GPU]
 lang: zh
 topic: llm

@@ -1,7 +1,7 @@
 ---
 title: 存储引擎：LSM 树与 B+ 树
 description: 一个原地更新，一个只追加再合并。两种结构在写放大、读放大和空间放大之间做了不同的取舍。
-date: 2026-12-07
+date: 2025-06-09
 tags: [存储引擎, LSM, B+ 树, 数据库]
 lang: zh
 topic: distributed

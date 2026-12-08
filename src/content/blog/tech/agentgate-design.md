@@ -1,7 +1,7 @@
 ---
 title: 把 API 交给 Agent 之前：agentgate 的设计取舍
 description: 给 Agent 一把 API Key 很容易，难的是越权、人工审批、凭证泄露、追责和不安全的重试。这是 agentgate 的流水线顺序、审批模型和威胁模型。
-date: 2026-12-07
+date: 2026-08-14
 tags: [MCP, Agent 安全, agentgate]
 lang: zh
 topic: agents

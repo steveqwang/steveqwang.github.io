@@ -2,7 +2,7 @@
 title: marketbrief
 description: 每天写一份市场简报的工具调用型 Agent，发布前逐个核对它写下的数字；工具经 agentgate 网关调用，CI 里跑评测。
 descriptionEn: "A tool-using agent that writes a daily market brief and checks every number it wrote before publishing. Its tools go through the agentgate gateway, and evals run in CI."
-date: 2026-12-07
+date: 2026-05-17
 tags: [Python, Claude API, Agent 评测, MCP]
 link: https://github.com/steveqwang/marketbrief
 repo: https://github.com/steveqwang/marketbrief

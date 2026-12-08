@@ -1,7 +1,7 @@
 ---
 title: 预训练在做什么
 description: 预训练只做一件事：预测下一个 token。为什么这么简单的目标，能学出语法、事实和一部分推理能力？代价又是什么？
-date: 2026-12-07
+date: 2025-09-21
 tags: [LLM, 预训练, Transformer]
 lang: zh
 topic: llm

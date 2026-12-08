@@ -1,7 +1,7 @@
 ---
 title: 上下文文件与记忆：让 AI 记住你的项目
 description: 每次会话开始，AI 都对你的项目一无所知。CLAUDE.md 这类上下文文件，是成本最低、效果最好的一份投资。
-date: 2026-12-07
+date: 2026-06-02
 tags: [AI 编程, Claude Code, CLAUDE.md, 上下文]
 lang: zh
 topic: ai-eng

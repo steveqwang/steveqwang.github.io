@@ -1,7 +1,7 @@
 ---
 title: Agent 执行循环与 Harness
 description: Agent 是模型、上下文、工具、执行循环和反馈的组合；Harness 是让这套能力可靠运行的外部工程系统，而不是另一个模型。
-date: 2026-12-07
+date: 2026-03-05
 tags: [Agent, Harness, MCP]
 lang: zh
 topic: agents

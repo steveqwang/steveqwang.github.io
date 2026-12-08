@@ -1,7 +1,7 @@
 ---
 title: "Before you hand an agent your API: design trade-offs in agentgate"
 description: Giving an agent an API key is easy. The hard parts are over-privilege, human sign-off, leaked credentials, accountability and unsafe retries. Here is agentgate's pipeline order, approval model and threat model.
-date: 2026-12-07
+date: 2026-08-14
 tags: [MCP, Agent security, agentgate]
 lang: en
 topic: agents

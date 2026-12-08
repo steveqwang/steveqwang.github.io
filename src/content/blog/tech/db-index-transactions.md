@@ -1,7 +1,7 @@
 ---
 title: 数据库索引与事务：B+ 树、隔离级别与 MVCC
 description: 索引决定查得快不快，事务决定并发时对不对。两者都是后端面试和线上事故里出现频率最高的话题。
-date: 2026-12-07
+date: 2025-04-22
 tags: [数据库, 索引, 事务, MVCC]
 lang: zh
 topic: classic
