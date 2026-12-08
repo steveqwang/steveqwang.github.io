@@ -29,12 +29,12 @@ const articleLd = {
   '@context': 'https://schema.org', '@type': 'BlogPosting', headline: d.title,
   ...(d.description && { description: d.description }),
   datePublished: d.date.toISOString(), dateModified: (d.updated ?? d.date).toISOString(),
-  inLanguage: lang, url, mainEntityOfPage: url, image: `${site.url}/og.jpg`,
+  inLanguage: lang, url, mainEntityOfPage: url, image: `${site.url}/og/${post.id}.png`,
   ...(d.tags.length && { keywords: d.tags.join(', ') }),
   author: { '@type': 'Person', name: site.name, url: `${site.url}/` },
 };
 ---
-<Base title={d.title} description={d.description} type="article" jsonLd={articleLd} published={d.date} modified={d.updated}>
+<Base title={d.title} description={d.description} type="article" jsonLd={articleLd} published={d.date} modified={d.updated} image={`/og/${post.id}.png`}>
   <div class="read-progress" aria-hidden="true" style={topic ? `--c:${topic.color}` : undefined}></div>
   <div class:list={['wrap', 'post-wrap', { 'has-toc': showToc }]}>
   <article class="read">

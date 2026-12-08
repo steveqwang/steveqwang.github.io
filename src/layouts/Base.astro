@@ -12,11 +12,12 @@ interface Props {
   jsonLd?: object;
   published?: Date;        // articles: date written (article:published_time)
   modified?: Date;
+  image?: string;          // path of a share card (default /og.jpg), 1200×630
 }
-const { title, description = site.description, type = 'website', jsonLd, published, modified } = Astro.props;
+const { title, description = site.description, type = 'website', jsonLd, published, modified, image = '/og.jpg' } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, site.url).href;
-const og = `${site.url}/og.jpg`;
+const og = new URL(image, site.url).href;
 ---
 <!doctype html>
 <html lang="en" data-lang="en">
@@ -33,6 +34,8 @@ const og = `${site.url}/og.jpg`;
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={og} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   {published && <meta property="article:published_time" content={published.toISOString()} />}
   {modified && <meta property="article:modified_time" content={modified.toISOString()} />}
   <meta name="twitter:card" content="summary_large_image" />
