@@ -20,6 +20,7 @@ export type Entry = {
   twin?: boolean;   // a translation exists: show only the version matching the 中文/EN switch
   bi?: boolean;     // title/description are given in both languages
   wip?: boolean;
+  yearOnly?: boolean;   // exact month/day unknown: show only the year
 };
 
 export const fromPost = (p: Post): Entry => ({
@@ -34,7 +35,7 @@ export const fromProject = (p: Project): Entry => ({
   desc: p.data.descriptionEn ? T(p.data.descriptionEn, p.data.description) : p.data.description,
   bi: Boolean(p.data.descriptionEn), tags: p.data.tags,
   href: p.data.status === 'wip' ? undefined : projectHref(p), external: !projectHasPage(p),
-  topic: p.data.topic, lang: p.data.lang, wip: p.data.status === 'wip',
+  topic: p.data.topic, lang: p.data.lang, wip: p.data.status === 'wip', yearOnly: p.data.yearOnly,
 });
 
 export async function mapEntries(): Promise<Entry[]> {

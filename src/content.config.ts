@@ -36,6 +36,8 @@ const projects = defineCollection({
       titleEn: z.string().optional(),
       descriptionEn: z.string().optional(),
       date: z.coerce.date(),
+      // true = the exact month/day is unknown: show only the year (the date is kept for sorting).
+      yearOnly: z.boolean().default(false),
       tags: z.array(z.string()).default([]),
       featured: z.boolean().default(false),
       status: z.enum(['live', 'wip']).default('live'),

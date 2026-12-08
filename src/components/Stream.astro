@@ -14,11 +14,12 @@ const entries = [...raw].sort(newestFirst);
 
 const months = new Map<string, Entry[]>();
 for (const e of entries) {
-  const k = e.date.toISOString().slice(0, 7);
+  const k = e.yearOnly ? e.date.toISOString().slice(0, 4) : e.date.toISOString().slice(0, 7);
   months.set(k, [...(months.get(k) ?? []), e]);
 }
 const monthLabel = (k: string) => {
   const [y, m] = k.split('-').map(Number);
+  if (!m) return T_(String(y), `${y} 年`);
   const en = new Date(Date.UTC(y, m - 1, 1)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   return T_(en, `${y} 年 ${m} 月`);
 };
@@ -53,7 +54,7 @@ const langAttr = (e: Entry) => (e.bi ? undefined : e.lang === 'zh' ? 'zh-CN' : '
           const Tag = e.href ? 'a' : 'div';
           return (
             <li class:list={['entry', e.twin && e.lang]} data-reveal-child data-topic={e.topic ?? ''} style={color ? `--c:${color}` : undefined}>
-              <time datetime={e.date.toISOString()}>{day(e.date)}</time>
+              <time datetime={e.date.toISOString().slice(0, e.yearOnly ? 4 : 10)}>{e.yearOnly ? '' : day(e.date)}</time>
               <Tag class="body" href={e.href} target={e.external ? '_blank' : undefined} rel={e.external ? 'noopener' : undefined}>
                 <span class="kind">
                   {showKind && <T t={e.kind} />}
