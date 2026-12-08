@@ -44,6 +44,7 @@ export const ui = {
       intro: T('Distributed systems, agents, LLMs and the engineering under them, as notes, maps and projects.', '分布式、Agent、大模型，以及它们底下的工程地基：笔记、学习地图和项目。'),
       projects: T('Projects', '项目'),
       knowledge: T('Knowledge map', '知识体系'),
+      written: T('subjects written', '个知识点已写'),
       writing: T('Latest writing', '最近写的'),
       shelf: T('Bookshelf', '技术书架'),
     },
@@ -64,6 +65,10 @@ export const ui = {
       shelf: T('Bookshelf', '书架'),
     },
     recent: T('Recently updated', '最近更新'),
+    mapProgress: T('Knowledge map', '知识地图进度'),
+    mapProgressNote: T('subjects written so far, by direction', '各方向已写的知识点'),
+    shelfRecent: T('On the bookshelf', '书架'),
+    shelfAll: T('All books and talks', '全部书与视频'),
   },
   blog: {
     title: T('Writing', '文章'),
@@ -76,6 +81,8 @@ export const ui = {
     back: T('All writing', '全部文章'),
     min: T('min read', '分钟'),
     updated: T('Updated', '更新于'),
+    newer: T('Newer', '较新一篇'),
+    older: T('Older', '较早一篇'),
   },
   projects: {
     title: T('Projects', '作品'),

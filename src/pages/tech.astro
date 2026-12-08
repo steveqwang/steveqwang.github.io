@@ -5,17 +5,19 @@ import T from '../components/T.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Shelf from '../components/Shelf.astro';
 import KnowledgeMap from '../components/KnowledgeMap.astro';
-import { topics, leafCount } from '../data/topics';
+import { topics, leafCount, writtenCount } from '../data/topics';
 import { ui } from '../i18n/ui';
 import { areaColor } from '../data/areas';
-import { getProjects, getLibrary } from '../utils/content';
+import { getProjects, getLibrary, getPosts } from '../utils/content';
 const a = ui.areas.tech;
 const projects = await getProjects();
 const nNodes = topics.reduce((s, t) => s + leafCount(t), 0);
+const postIds = new Set((await getPosts()).map((p) => p.id));
+const nWritten = topics.reduce((s, t) => s + writtenCount(t, postIds), 0);
 const nBooks = (await getLibrary()).filter((b) => b.data.shelf === 'tech').length;
 ---
 <AreaPage title={a.title} intro={a.intro} color={areaColor.tech} glyph="tokens" sections={[
-  { id: 'knowledge', t: a.knowledge, n: nNodes },
+  { id: 'knowledge', t: a.knowledge, n: nWritten, of: nNodes, stat: a.written },
   { id: 'projects', t: a.projects, n: projects.length },
   { id: 'shelf', t: a.shelf, n: nBooks },
 ]}>

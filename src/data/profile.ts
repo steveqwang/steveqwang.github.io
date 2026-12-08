@@ -35,8 +35,8 @@ export const about = {
   // Three sides of me, one per area of the site (colours from data/areas.ts).
   facets: [
     { area: 'tech', k: T('Engineering', '技术'), href: '/tech/',
-      t: T('Agent platforms and the backends under them. About to join <strong>Microsoft</strong> M365 Storage Fabric, going from the agent layer down to storage.',
-        'Agent 平台和它们底下的后端。即将加入<strong>微软</strong> M365 Storage Fabric，从 Agent 这一层往下走到存储。') },
+      t: T('Agent platforms and the backends under them. Now at <strong>Microsoft</strong> M365 Storage Fabric (joined 25 Dec 2026), going from the agent layer down to storage.',
+        'Agent 平台和它们底下的后端。现在在<strong>微软</strong> M365 Storage Fabric（2026 年 12 月 25 日加入），从 Agent 这一层往下走到存储。') },
     { area: 'invest', k: T('Investing', '投资'), href: '/invest/',
       t: T('Mostly A-shares, finding ideas through industry cycles. Core, tactical and watch positions are kept apart, and I write a review after every close.',
         '主要做 A 股，从产业周期里找机会。核心仓、战术仓、观察仓分开管，每天收盘后写复盘。') },
@@ -58,8 +58,7 @@ export const experience = {
   label: T('Experience', '工作经历'),
   heading: T('Where I’ve worked', '经历'),
   jobs: [
-    // TODO(Steve): add the start date once you join.
-    { role: T('Senior Software Engineer, M365 Storage Fabric', '高级软件工程师 · M365 Storage Fabric'), org: 'Microsoft', meta: T('Beijing · Incoming', '北京 · 即将加入'), bullets: [], tags: [] },
+    { role: T('Senior Software Engineer, M365 Storage Fabric', '高级软件工程师 · M365 Storage Fabric'), org: 'Microsoft', meta: T('Beijing · Dec 25, 2026 – present', '北京 · 2026.12.25 至今'), bullets: [], tags: [] },
     { role: T('Senior Software Engineer, Enterprise Platforms & AI Infrastructure', '高级软件工程师 · 企业平台与 AI 基础设施'), org: 'Cobo', meta: T('Digital asset custody · Beijing · Dec 2024 – Sep 2026', '数字资产托管 · 北京 · 2024.12 – 2026.09'),
       summary: T('Helped build the internal AI agent platform from scratch and led its MCP-based tool-integration layer.', '从零参与搭建公司内部 AI Agent 平台，主导基于 MCP 的工具集成层。'),
       bullets: [
@@ -148,7 +147,7 @@ export const contact = {
 
 export const personLd = {
   '@context': 'https://schema.org', '@type': 'Person', name: 'Yu (Steve) Wang', alternateName: '王宇',
-  jobTitle: 'Senior Software Engineer', email: 'mailto:steveqwang@outlook.com',
+  jobTitle: 'Senior Software Engineer', worksFor: { '@type': 'Organization', name: 'Microsoft' }, email: 'mailto:steveqwang@outlook.com',
   address: { '@type': 'PostalAddress', addressLocality: 'Beijing', addressCountry: 'CN' },
   alumniOf: ['Carnegie Mellon University', 'The Ohio State University', 'Harbin Institute of Technology'],
   sameAs: ['https://www.linkedin.com/in/yuwang-steve/', 'https://github.com/steveqwang'], url: 'https://steveqwang.github.io/',
@@ -162,7 +161,7 @@ export const home = {
   ),
   // "Who am I" rows under the intro sentence.
   facts: [
-    { k: T('Joining', '即将加入'), v: ['Microsoft', 'M365 Storage Fabric'] },
+    { k: T('Now at', '现就职'), v: ['Microsoft', 'M365 Storage Fabric'] },
     { k: T('Previously', '曾就职'), v: ['Cobo', 'SparkTech', 'Amazon'] },
     { k: T('Studied', '教育'), v: ['Carnegie Mellon', 'Ohio State'] },
   ],

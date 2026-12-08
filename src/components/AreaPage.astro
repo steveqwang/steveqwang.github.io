@@ -9,7 +9,7 @@ import HeroArt from './HeroArt.astro';
 import { ui } from '../i18n/ui';
 import type { Bi } from '../data/profile';
 
-interface Props { title: Bi; intro: Bi; color: string; glyph: string; sections: { id: string; t: Bi; n?: number }[] }
+interface Props { title: Bi; intro: Bi; color: string; glyph: string; sections: { id: string; t: Bi; n?: number; of?: number; stat?: Bi }[] }   // of: shown as n / of; stat: hero label if different from t
 const { title, intro, color, glyph, sections } = Astro.props;
 // Matches the home page door, so the door morphs into this hero on navigation.
 const vt = ({ Tech: 'tech', Investing: 'invest', Life: 'life' } as Record<string, string>)[title.en] ?? 'x';
@@ -22,7 +22,7 @@ const vt = ({ Tech: 'tech', Investing: 'invest', Life: 'life' } as Record<string
       <p class="intro"><T t={intro} /></p>
       <ul class="hero-stats">
         {sections.filter((s) => s.n).map((s) => (
-          <li><a href={`#${s.id}`}><b data-count={s.n}>{s.n}</b><T t={s.t} /></a></li>
+          <li><a href={`#${s.id}`}><b><span data-count={s.n}>{s.n}</span>{s.of && <span class="of"> / {s.of}</span>}</b><T t={s.stat ?? s.t} /></a></li>
         ))}
       </ul>
     </header>
@@ -31,7 +31,7 @@ const vt = ({ Tech: 'tech', Investing: 'invest', Life: 'life' } as Record<string
         <ol>
           <span class="toc-mark" aria-hidden="true"></span>
           {sections.map((s) => (
-            <li><a href={`#${s.id}`}><T t={s.t} />{s.n !== undefined && <span class="n">{s.n}</span>}</a></li>
+            <li><a href={`#${s.id}`}><T t={s.t} />{s.n !== undefined && <span class="n">{s.of ? `${s.n}/${s.of}` : s.n}</span>}</a></li>
           ))}
         </ol>
       </nav>

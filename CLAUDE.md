@@ -23,7 +23,7 @@ src/
   components/ layouts/  ← reusable pieces (header, footer, post list, project card…)
   styles/global.css     ← all styling; colors and fonts are at the top
 public/                 ← copied to the site as-is
-  Yu_Steve_Wang_Resume.pdf, og.png, favicon.svg
+  Yu_Steve_Wang_Resume.pdf, og.jpg (social share image), favicon.svg
   demos/<name>/index.html  ← standalone HTML pages embedded by projects
 resume/                 ← how the resume PDF was generated (not part of the site build)
 ```
@@ -266,7 +266,7 @@ Strip EXIF (GPS, device) before committing. Prefer scenes without people; never 
 
 Everything is in `src/data/profile.ts`. To add a social platform, add one line to `links`
 (it appears on the Contact page and in the footer). The Microsoft entry under `experience`
-has a TODO for the start date. Its level is deliberately not published.
+started on 2026-12-25 (Steve confirmed). Its level is deliberately not published.
 Keep the About page short: a few sentences up top; each job's bullets stay folded under "Details".
 
 ## Deploy

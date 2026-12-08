@@ -7,7 +7,7 @@
   --bg2: #ffffff;
   --fg: #1c1917;
   --mut: #57534e;
-  --faint: #8a847d;
+  --faint: #706a63;
   --line: #e7e5e4;
   --acc: #8b1e3f;          /* garnet */
   --acc-ink: #fff;
@@ -28,7 +28,7 @@
   --bg2: #201f1d;
   --fg: #eeece9;
   --mut: #b0aaa3;
-  --faint: #807a73;
+  --faint: #938d86;
   --line: #2f2d2b;
   --acc: #e88aa6;
   --acc-ink: #1a1918;
@@ -317,6 +317,13 @@ a.proj:hover { translate: 0 -3px; }
   font-style: var(--shiki-dark-font-style) !important; font-weight: var(--shiki-dark-font-weight) !important;
 }
 .post-foot { border-top: 1px solid var(--line); padding: 26px 0 72px; }
+.post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.pn { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; transition: border-color .15s; }
+.pn:hover { border-color: var(--acc); color: var(--fg); }
+.pn.older { text-align: right; grid-column: 2; }
+.pn-k { font-size: 13px; color: var(--mut); }
+.pn-t { font-size: 15.5px; font-weight: 600; line-height: 1.4; }
+@media (max-width: 640px) { .post-nav { grid-template-columns: minmax(0, 1fr); } .pn.older { grid-column: auto; } .post-nav > span:empty { display: none; } }
 
 /* ── 404 ── */
 .nf { padding: 120px 0; max-width: 760px; }
@@ -377,9 +384,10 @@ a.proj:hover { translate: 0 -3px; }
   fill: #fff; stroke: #fff; opacity: .16;
 }
 .hero-stats { list-style: none; padding: 22px 0 0; margin: 30px 0 0; display: flex; flex-wrap: wrap; gap: 10px 36px; border-top: 1px solid rgb(255 255 255 / .22); }
-.hero-stats a { display: flex; align-items: baseline; gap: 8px; color: rgb(255 255 255 / .82); text-decoration: none; font-size: 14.5px; }
+.hero-stats a { display: flex; align-items: baseline; gap: 8px; color: rgb(255 255 255 / .92); text-decoration: none; font-size: 14.5px; }
 .hero-stats a:hover { color: #fff; }
 .hero-stats b { font-size: 30px; font-weight: 700; letter-spacing: -.03em; color: #fff; font-variant-numeric: tabular-nums; }
+.hero-stats b .of { font-size: .6em; font-weight: 600; opacity: .85; }
 @media (max-width: 640px) {
   .area-hero { margin: 24px 0 32px; padding: 30px 22px 24px; border-radius: 18px; }
   .area-hero .hero-glyph { width: 180px; height: 180px; right: -40px; top: 30%; }

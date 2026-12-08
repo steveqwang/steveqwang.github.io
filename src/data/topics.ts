@@ -205,3 +205,6 @@ export const topics = [
 
 export type TopicId = (typeof topics)[number]['id'];
 export const leafCount = (t: (typeof topics)[number]) => t.branches.reduce((s, b) => s + b.leaves.length, 0);
+// Subjects written so far: the post exists, or the subject links somewhere (same rule as KnowledgeMap).
+export const writtenCount = (t: (typeof topics)[number], postIds: Set<string>) =>
+  t.branches.reduce((s, b) => s + b.leaves.filter((l: Leaf) => (l.post && postIds.has(l.post)) || l.href).length, 0);

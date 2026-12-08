@@ -28,6 +28,7 @@ const t = {
   planned: T_('Planned', '规划中'), note: T_('Note', '笔记'), link: T_('Open', '查看'),
   map: T_('Learning map', '学习地图'),
   count: (d: number, n: number) => T_(`${d} of ${n} written`, `已写 ${d} / ${n}`),
+  more: (n: number) => T_(`+ ${n} planned`, `+ ${n} 个规划中`), less: T_('Hide planned', '收起规划中'),
   legendDone: T_('Written: click to read', '已写：点开阅读'), legendPlan: T_('Planned: on the list to write', '规划中：打算写的'),
 };
 ---
@@ -59,7 +60,7 @@ const t = {
             </div>
             <ul class="leaves">
               {b.leaves.map((n) => (
-                <li>
+                <li class:list={[{ 'is-plan': !n.done }]}>
                   {n.done ? (
                     <a class="node done" href={n.href}>
                       <span class="n-t"><T t={n.t} /></span>
@@ -75,6 +76,11 @@ const t = {
                 </li>
               ))}
             </ul>
+            {b.done < b.leaves.length && (
+              <button type="button" class="plan-more" aria-expanded="false">
+                <span class="pm-more"><T t={t.more(b.leaves.length - b.done)} /></span><span class="pm-less"><T t={t.less} /></span>
+              </button>
+            )}
           </li>
         ))}
       </ol>
@@ -85,6 +91,12 @@ const t = {
 
 <script>
   document.querySelectorAll<HTMLElement>('.km').forEach((root) => {
+    // On phones, planned subjects fold into one "+ N planned" button per branch (CSS decides when).
+    root.classList.add('fold');
+    root.querySelectorAll<HTMLButtonElement>('.plan-more').forEach((b) => b.addEventListener('click', () => {
+      const open = b.closest('.branch')!.classList.toggle('open');
+      b.setAttribute('aria-expanded', String(open));
+    }));
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
     const pick = (id: string, focus = false) => {
       const tab = tabs.find((b) => b.dataset.track === id) ?? tabs[0];
@@ -189,6 +201,18 @@ const t = {
     .branch { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .b-line { display: none; }
     .b-head { padding-top: 10px; }
+  }
+  .plan-more, .pm-less { display: none; }
+  @media (max-width: 640px) {
+    .km.fold .branch:not(.open) li.is-plan { display: none; }
+    .km.fold .branch:not(.open) .leaves:not(:has(li:not(.is-plan))) { display: none; }
+    .km.fold .plan-more {
+      display: inline-flex; justify-self: start; padding: 6px 12px; border-radius: 10px;
+      border: 1px dashed color-mix(in srgb, var(--fg) 22%, transparent); background: none; color: var(--mut); font: inherit; font-size: 13.5px; cursor: pointer;
+    }
+    .km.fold .branch.open .pm-more { display: none; }
+    .km.fold .branch.open .pm-less { display: inline; }
+    .plan-more:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
   }
   @media (max-width: 520px) { .panel { padding: 16px 12px 12px; } .km-tabs button { min-height: 100px; } }
   @media (prefers-reduced-motion: reduce) { .panel { animation: none; } .km-tabs button, .node.done, .km-tabs :global(.tab-glyph) { transition: none; } }

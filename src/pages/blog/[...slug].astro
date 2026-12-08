@@ -4,7 +4,8 @@ import Base from '../../layouts/Base.astro';
 import T from '../../components/T.astro';
 import { ui, categories } from '../../i18n/ui';
 import { topics } from '../../data/topics';
-import { getPosts, category, fmtDate, readingMinutes, tagSlug } from '../../utils/content';
+import { getPosts, category, fmtDate, readingMinutes, tagSlug, postUrl } from '../../utils/content';
+import { site } from '../../data/profile';
 
 export async function getStaticPaths() {
   return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
@@ -18,8 +19,22 @@ const d = post.data;
 const cat = category(post);
 const lang = d.lang === 'zh' ? 'zh-CN' : 'en';
 const topic = topics.find((t) => t.id === d.topic);
+// Newer / older post in the same section. Translations are left out, except the post itself.
+const shelf = (await getPosts(cat)).filter((p) => !p.data.translation || p.id === post.id);
+const at = shelf.findIndex((p) => p.id === post.id);
+const newer = at > 0 ? shelf[at - 1] : undefined;
+const older = at >= 0 && at < shelf.length - 1 ? shelf[at + 1] : undefined;
+const url = new URL(postUrl(post), site.url).href;
+const articleLd = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting', headline: d.title,
+  ...(d.description && { description: d.description }),
+  datePublished: d.date.toISOString(), dateModified: (d.updated ?? d.date).toISOString(),
+  inLanguage: lang, url, mainEntityOfPage: url, image: `${site.url}/og.jpg`,
+  ...(d.tags.length && { keywords: d.tags.join(', ') }),
+  author: { '@type': 'Person', name: site.name, url: `${site.url}/` },
+};
 ---
-<Base title={d.title} description={d.description} type="article">
+<Base title={d.title} description={d.description} type="article" jsonLd={articleLd} published={d.date} modified={d.updated}>
   <div class="read-progress" aria-hidden="true" style={topic ? `--c:${topic.color}` : undefined}></div>
   <div class:list={['wrap', 'post-wrap', { 'has-toc': showToc }]}>
   <article class="read">
@@ -37,7 +52,15 @@ const topic = topics.find((t) => t.id === d.topic);
       </div>
     </header>
     <div class="prose" lang={lang}><Content /></div>
-    <footer class="post-foot"><a class="more" href="/blog/"><T t={ui.blog.back} /></a></footer>
+    <footer class="post-foot">
+      {(newer || older) && (
+        <nav class="post-nav" aria-label="More posts">
+          {newer ? <a class="pn newer" href={postUrl(newer)} rel="prev"><span class="pn-k">← <T t={ui.blog.newer} /></span><span class="pn-t" lang={newer.data.lang === 'zh' ? 'zh-CN' : 'en'}>{newer.data.title}</span></a> : <span></span>}
+          {older && <a class="pn older" href={postUrl(older)} rel="next"><span class="pn-k"><T t={ui.blog.older} /> →</span><span class="pn-t" lang={older.data.lang === 'zh' ? 'zh-CN' : 'en'}>{older.data.title}</span></a>}
+        </nav>
+      )}
+      <a class="more" href="/blog/"><T t={ui.blog.back} /></a>
+    </footer>
   </article>
   {showToc && (
     <nav class="toc" aria-label={ui.toc.en}>
